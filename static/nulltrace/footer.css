@@ -1,16 +1,13 @@
-.nt-footer{border-top:1px solid #202b35;background:#070b10;color:#98aabd;font:14px/1.65 "SFMono-Regular",Consolas,"Liberation Mono",monospace;padding:36px 0 22px;text-align:left}
-.nt-footer .nt-bottom,.nt-footer .nt-credit{width:min(1180px,89%);margin-inline:auto}
+.nt-footer{border-top:1px solid #202b35;background:#070b10;color:#98aabd;font:14px/1.65 "SFMono-Regular",Consolas,"Liberation Mono",monospace;padding:28px 0;text-align:left}
+.nt-footer .nt-bottom{width:min(1180px,89%);margin-inline:auto}
 .nt-bottom,.nt-links{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
 .nt-footer a{display:inline-flex;align-items:center;gap:8px;color:inherit;text-decoration:none;padding:6px 0;transition:color .18s}
 .nt-footer .nt-prompt{font-size:16px;color:#eff5fb;gap:0;font-weight:600}
 .nt-prompt span:first-child{margin-right:9px}
 .nt-footer a:hover,.nt-footer a:focus-visible,.nt-footer span{color:#45edaf}
-.nt-footer p{font:15px/1.6 Arial,sans-serif;color:#98aabd;margin:4px 0 0}
 .nt-footer .nt-launch{color:#e1eaf2}
-.nt-footer .nt-credit{margin-top:24px;padding-top:16px;border-top:1px solid #19232d;font-size:12px}
 @media(max-width:600px){
-  .nt-footer{padding:24px 0 18px}
+  .nt-footer{padding:20px 0}
   .nt-bottom{gap:16px}
   .nt-links{justify-content:flex-start;gap:6px 18px;font-size:13px}
-  .nt-footer .nt-credit{margin-top:16px}
 }
