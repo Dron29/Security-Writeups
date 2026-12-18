@@ -161,7 +161,9 @@ h1{font-size:clamp(2rem,7.8vw,3.8rem)}.terminal{width:100%;max-width:560px}.scre
 .filters button{padding:7px}
 }
 @media(max-width:370px){.btn .ico,.heading a .ico{display:none}.btn{font-size:.8rem}h2{font-size:1.25rem}.status{font-size:.75rem;padding:0 8px}.screen img{width:44%}#log{width:57%}}
-.copy h1{letter-spacing:-.055em} .heading a{font-family:var(--mono)}
+.copy h1{font-size:clamp(2rem,3.7vw,3rem);line-height:1.16;letter-spacing:-.045em}
+@media(max-width:900px){.copy h1{font-size:clamp(1.625rem,7.5vw,2.625rem)}}
+.heading a{font-family:var(--mono)}
 
 /* About the author */
 .profile{padding-block:56px 76px;color:#a2b2c6}
