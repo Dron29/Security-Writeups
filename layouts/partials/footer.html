@@ -1,0 +1,16 @@
+<link rel="stylesheet" href="{{ "nulltrace/footer.css" | relURL }}?v={{ substr (sha256 (readFile "static/nulltrace/footer.css")) 0 12 }}">
+<footer id="site-end" class="nt-footer">
+  <div class="nt-bottom">
+    <div>
+      <a class="nt-prompt" href="{{ .Site.Home.RelPermalink }}" aria-label="NullTrace home"><span>$</span> cd ~/nulltrace<span aria-hidden="true">_</span></a>
+      <p>CTF writeups and security notes by Dron Patel.</p>
+    </div>
+    <div class="nt-links">
+      <a href="https://github.com/Dron29">GitHub</a>
+      <a href="https://www.linkedin.com/in/dronpatel29/">LinkedIn</a>
+      <a href="mailto:dronpatel9@gmail.com">Email</a>
+      <a class="nt-launch" href="{{ .Site.Home.RelPermalink }}#command"><span aria-hidden="true">&gt;_</span> Open terminal</a>
+    </div>
+  </div>
+  <div class="nt-credit">© {{ now.Year }} Dron Patel</div>
+</footer>

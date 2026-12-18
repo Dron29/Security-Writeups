@@ -77,7 +77,6 @@ document.addEventListener('click',closeOutside);
 document.addEventListener('focusin',closeOutside);
 window.addEventListener('pageshow',()=>showPlatforms(false));
 $('.menu').onclick=()=>$('.menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'));
-$('footer').innerHTML=`<div class="wrap"><span>© ${new Date().getFullYear()} Dron Patel</span><a href="https://github.com/Dron29">GitHub</a><a href="https://www.linkedin.com/in/dronpatel29/">LinkedIn</a><a href="mailto:dronpatel9@gmail.com">Email</a></div>`;
 function card(p){
 return `<article class="card">
 <div class="meta"><span class="platform">${icon(symbols[p.platform]||'flag')}${esc(p.platform)}</span>${p.level?'<span class="level">'+esc(p.level)+'</span>':''}
@@ -118,8 +117,26 @@ main.innerHTML=`<section class="hero"><div class="wrap intro"><div class="copy">
 </div>${term}</div></section>
 <section class="wrap latest"><div class="heading"><h2><em>//</em> Latest writeups</h2><a href="${url('writeups')}">View all ${icon('grid')}</a></div>
 <div class="cards">${data.slice(0,4).map(card).join('')}</div></section>
-<section class="wrap latest"><h2><em>//</em> Platforms</h2>${groups()}</section>`;
+<section class="wrap latest"><h2><em>//</em> Platforms</h2>${groups()}</section>
+<section id="philosophy" aria-labelledby="philosophy-title">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">03 / Behind the writeups</div>
+      <h2 id="philosophy-title">Follow the clue.<br>Explain the <em>why.</em></h2>
+    </div>
+    <div class="reasoning">
+      <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="25" r="3"/><circle cx="26" cy="7" r="3"/><path d="M9 25h11a4.5 4.5 0 0 0 0-9h-8a4.5 4.5 0 0 1 0-9h11"/></svg>
+      <div>
+        <h3>What made me try that next?</h3>
+        <p>That’s the question I kept asking when I read walkthroughs. In my own notes, I share the wrong turns, the detail I almost missed and the moment the solution made sense.</p>
+        <a href="${url('about')}">More about my approach <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>`;
 terminal()
+if(location.hash==='#command') $('#command').focus()
+if(location.hash==='#philosophy') $('#philosophy').scrollIntoView()
 }
 if(view==='platforms'){
 main.innerHTML=`<section class="wrap inner"><div class="eyebrow">CTF archive</div><h1>Platforms<em>.</em></h1><p>Browse by platform. Counts reflect published writeups.</p>${groups()}<h2><em>//</em> Tags</h2><div class="tags">${tags.map(tag=>`<a href="${url('writeups',{tag})}">#${esc(tag)}</a>`).join('')}</div></section>`

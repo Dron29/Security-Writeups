@@ -14,7 +14,7 @@ button{display:inline-flex;align-items:center;justify-content:center}
 .ico{width:1.2rem;height:1.2rem;flex:none;vertical-align:middle}
 .wrap{width:min(1180px,89%);margin-inline:auto}
 #head{border-bottom:1px solid var(--line);background:#090d12f5;position:relative;z-index:2}
-.bar,.logo,.tools,nav,.actions,.meta,.platform,.cardfoot,.heading,.heading a,.status,.tbar,.dots,footer>div,.groups a,.find{display:flex;align-items:center}
+.bar,.logo,.tools,nav,.actions,.meta,.platform,.cardfoot,.heading,.heading a,.status,.tbar,.dots,.groups a,.find{display:flex;align-items:center}
 .bar{height:79px;justify-content:space-between}
 .logo{gap:12px;font-size:1.12rem;font-weight:700;line-height:1.15;letter-spacing:.025em}
 .logo img{width:39px;height:39px;border-radius:7px;padding:6px;background:#0b231e;border:1px solid #1c5945}
@@ -96,8 +96,27 @@ aside button:hover,aside [aria-pressed=true]{color:var(--mint);background:#0b272
 .find input{flex:1;outline:none;color:var(--ink)}.find:focus-within{border-color:var(--mint)}.find button{font-size:.875rem}
 .count{margin:22px 0}.list .cards{margin-top:0}
 .empty{grid-column:1/-1;padding:35px;color:var(--dim)}.empty a{display:inline-block;color:var(--mint);margin-top:1rem}
-footer{border-top:1px solid var(--line);color:var(--dim);margin-top:72px;font-size:.875rem}
-footer>div{padding:32px 0;gap:22px;flex-wrap:wrap}footer span{margin-right:auto}
+main:not(:has(.profile,#philosophy)){padding-bottom:72px}
+#command{scroll-margin-block:35vh}
+#philosophy{border-top:1px solid var(--line);margin-top:72px;padding:clamp(50px,6vw,90px) 0}
+#philosophy .wrap{display:grid;grid-template-columns:4fr 5fr;align-items:center;gap:6%}
+#philosophy .eyebrow{font-size:.72rem;letter-spacing:.16em}
+#philosophy .eyebrow:before{display:none}
+#philosophy h2{font-size:clamp(1.85rem,3vw,2.6rem);margin-top:16px;line-height:1.17}
+.reasoning{display:flex;gap:18px;align-items:flex-start}
+.reasoning svg{width:30px;flex:none;color:var(--mint)}
+.reasoning h3{margin:0;font-size:1.08rem;letter-spacing:-.025em}
+.reasoning p{margin:12px 0 18px;line-height:1.8;color:#a3b4c6;text-wrap:pretty}
+.reasoning a{font:600 .78rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mint);display:inline-flex;gap:12px;align-items:center;padding-block:6px}
+.reasoning a span{font-size:1.2rem;transition:transform .18s}
+.reasoning a:hover span{transform:translateX(5px)}
+@media(max-width:760px){
+  #philosophy{padding:40px 0;margin-top:44px}
+  #philosophy .wrap{grid-template-columns:1fr;gap:28px}
+  .reasoning{gap:12px}
+  .reasoning svg{width:22px}
+  .reasoning h3{font-size:1rem}
+}
 dialog{width:min(92vw,630px);border-radius:12px;color:var(--ink);background:var(--surface);border:1px solid #2c4148;padding:0;top:14vh;margin:0 auto}
 dialog::backdrop{background:#01050acc;backdrop-filter:blur(5px)}
 dialog .find{border-radius:0;padding:18px}#results{max-height:55vh;overflow:auto}#results a,#results p{display:block;padding:18px 20px;border-bottom:1px solid var(--line)}
@@ -126,7 +145,7 @@ h1{font-size:clamp(2rem,7.8vw,3.8rem)}.terminal{width:100%;max-width:560px}.scre
 .screen{padding:19px 5% 12px}#log{font-size:.9rem;height:152px}#log span{font-size:.83rem}
 .screen img{width:51%;right:0}.latest{padding-top:38px}.heading a{font-size:.83rem;gap:6px}
 .card{padding:19px}.cards{margin-top:19px}.meta{gap:9px;font-size:.84rem}h3{font-size:1.19rem}
-footer>div{gap:15px}footer span{width:100%}.filters button{padding:7px}
+.filters button{padding:7px}
 }
 @media(max-width:370px){.btn .ico,.heading a .ico{display:none}.btn{font-size:.8rem}h2{font-size:1.25rem}.status{font-size:.75rem;padding:0 8px}.screen img{width:44%}#log{width:57%}}
 .copy h1{letter-spacing:-.055em} .heading a{font-family:var(--mono)}

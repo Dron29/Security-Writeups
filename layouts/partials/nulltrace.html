@@ -21,7 +21,7 @@
 <a href="{{ .RelPermalink }}" data-platform="{{ .Params.platform | default "" }}" data-level="{{ .Params.difficulty | default "" }}" data-date="{{ .Date.Format "2006-01-02" }}" data-mins="{{ .ReadingTime }}" data-tags="{{ delimit (.Params.tags | default (slice)) "," }}" data-summary="{{ .Description | default (.Summary | plainify | truncate 140) }}">{{ .Title }}</a>
 {{ end }}
 </div>
-<footer></footer>
+{{ partial "footer.html" . }}
 <dialog aria-label="Search writeups"></dialog>
 <div class="toast" role="status"></div>
 </body>
