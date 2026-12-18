@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ if not .IsHome }}{{ .Title }} | {{ end }}NullTrace · Dron Security</title>
+<meta name="description" content="{{ .Description | default "Dron Patel’s CTF writeups and security notes from OverTheWire, TryHackMe and Hack The Box." }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="icon" href="{{ "nulltrace/mark.svg" | relURL }}">
+<link rel="stylesheet" href="{{ "nulltrace/site.css" | relURL }}">
+<script defer src="{{ "nulltrace/site.js" | relURL }}"></script>
+</head>
+<body data-home="{{ .Site.Home.RelPermalink }}" data-archive="{{ with .Site.GetPage "/posts" }}{{ .RelPermalink }}{{ end }}" data-view="{{ if .IsHome }}home{{ else }}writeups{{ end }}">
+<a class="skip" href="#main">Skip to content</a>
+<header id="head"></header>
+<main id="main" tabindex="-1">
+<h1 class="wrap">NullTrace · Security writeups</h1>
+</main>
+<div id="entries" class="wrap">
+{{ range (where .Site.RegularPages "Section" "posts").ByDate.Reverse }}
+<a href="{{ .RelPermalink }}" data-platform="{{ .Params.platform | default "" }}" data-level="{{ .Params.difficulty | default "" }}" data-date="{{ .Date.Format "2006-01-02" }}" data-mins="{{ .ReadingTime }}" data-tags="{{ delimit (.Params.tags | default (slice)) "," }}" data-summary="{{ .Description | default (.Summary | plainify | truncate 140) }}">{{ .Title }}</a>
+{{ end }}
+</div>
+<footer></footer>
+<dialog aria-label="Search writeups"></dialog>
+<div class="toast" role="status"></div>
+</body>
+</html>
