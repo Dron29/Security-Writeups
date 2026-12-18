@@ -79,12 +79,14 @@ window.addEventListener('pageshow',()=>showPlatforms(false));
 $('.menu').onclick=()=>$('.menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'));
 function card(p){
 return `<article class="card">
-<div class="meta"><span class="platform">${icon(symbols[p.platform]||'flag')}${esc(p.platform)}</span>${p.level?'<span class="level">'+esc(p.level)+'</span>':''}
+<div class="cardbar"><span>${esc(p.platform)}</span><time datetime="${esc(p.date)}">${date(p.date)}</time></div>
+<div class="meta">${p.level?'<span class="level">'+esc(p.level)+'</span>':''}
 <button class="save" data-i="${p.i}" aria-label="Bookmark ${esc(p.title)}" aria-pressed="${saved.has(p.id)}">${icon('bookmark')}</button></div>
 <h3><a href="${esc(p.href)}">${esc(p.title)}</a></h3>
 <p>${esc(p.summary)}</p>
 <div class="cardfoot"><div class="tags">${p.tags.slice(0,3).map(tag=>`<a href="${url('writeups',{tag})}">#${esc(tag)}</a>`).join('')}</div>
-<span>${date(p.date)} · ${p.mins} min</span></div></article>`
+<span class="duration">${icon('clock')}${p.mins} min</span></div>
+<div class="read-row" aria-hidden="true">Read writeup <span>↗</span></div></article>`
 }
 function groups(){return '<div class="groups">'+platforms.map(p=>`<a href="${url('writeups',{platform:p})}">${icon(symbols[p]||'flag')}<strong>${esc(p)}</strong><span>${pad(per(p))}</span></a>`).join('')+'</div>'}
 const term=`<div class="terminal">
