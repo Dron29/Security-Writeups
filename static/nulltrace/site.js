@@ -125,50 +125,56 @@ if(view==='platforms'){
 main.innerHTML=`<section class="wrap inner"><div class="eyebrow">CTF archive</div><h1>Platforms<em>.</em></h1><p>Browse by platform. Counts reflect published writeups.</p>${groups()}<h2><em>//</em> Tags</h2><div class="tags">${tags.map(tag=>`<a href="${url('writeups',{tag})}">#${esc(tag)}</a>`).join('')}</div></section>`
 }
 if(view==='about'){
-  const firstRead = data.find(p=>p.href.includes('/what-is-overthewire-bandit/'));
-  main.innerHTML = `
-  <section class="hero">
-    <div class="wrap intro bio-intro">
-      <div class="copy">
-        <div class="eyebrow">About the author</div>
-        <h1>Hi, I’m <em>Dron Patel.</em></h1>
-        <p>I’m an IT support professional based in Ahmedabad, India. I’m working toward a career in penetration testing, and NullTrace is where I document what I learn along the way.</p>
+  const steps = [
+    ['Observe','Read the brief and write down what I know for sure.'],
+    ['Enumerate','List the clues, open questions and assumptions I need to check.'],
+    ['Reason','Compare what I expected with what happened. Which clue changed my mind?'],
+    ['Document','Explain that turning point so someone else can follow my reasoning.']
+  ];
+  const notes = [
+    ['person','IT support','At ERP Buddies in Mississauga, I supported around 200 users. Managing devices and accounts made me curious about how access changes when people switch roles.'],
+    ['book','Learning log','I earned a postgraduate certificate in Cyber Security at Loyalist College in Ontario. I started these writeups with OverTheWire’s Bandit series.'],
+    ['bookmark','Responsible practice','I keep my practice to authorized labs and follow each platform’s rules about what I can publish.'],
+    ['terminal','Why I write','While helping with infrastructure recovery in Toronto, I saw how much a good handoff matters. My notes explain what I checked, why I checked it and what I’m still unsure about.']
+  ];
+  main.innerHTML = `<div class="wrap profile">
+    <section class="operator">
+      <div>
+        <div class="eyebrow">About / NullTrace operator profile</div>
+        <h1>Learning security by following the <em>signal.</em></h1>
+        <p>I’m Dron Patel, an IT support professional in Ahmedabad, India. I’m working toward a career in penetration testing. Here I share what I learn from CTFs, especially the clues that changed how I approached a problem.</p>
         <div class="actions">
-          <a class="btn primary" href="${url('writeups')}">${icon('folder')} Read writeups</a>
-          <a class="btn" href="https://github.com/Dron29">GitHub</a>
-          <a class="btn" href="https://www.linkedin.com/in/dronpatel29/">LinkedIn</a>
+          <a class="btn primary" href="https://github.com/Dron29"><svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1a11 11 0 0 0-3.48 21.44c.55.1.75-.24.75-.53v-2.05c-3.06.67-3.7-1.3-3.7-1.3-.5-1.27-1.22-1.61-1.22-1.61-1-.68.08-.67.08-.67 1.1.08 1.68 1.13 1.68 1.13.98 1.68 2.57 1.2 3.2.92.1-.71.38-1.2.7-1.47-2.44-.28-5.01-1.22-5.01-5.44 0-1.2.43-2.18 1.13-2.95-.11-.28-.49-1.4.11-2.91 0 0 .92-.3 3.03 1.13a10.6 10.6 0 0 1 5.52 0c2.1-1.43 3.02-1.13 3.02-1.13.61 1.51.23 2.63.12 2.91.7.77 1.12 1.75 1.12 2.95 0 4.23-2.57 5.16-5.02 5.43.4.34.75 1.01.75 2.04v3.02c0 .29.2.64.76.53A11 11 0 0 0 12 1Z"/></svg>GitHub</a>
+          <a class="btn" href="${url('writeups')}">Read the work →</a>
         </div>
       </div>
       <div class="terminal">
-        <div class="tbar"><div class="dots"><b></b><b></b><b></b></div><span>dron@nulltrace:~</span>${icon('terminal')}</div>
-        <div class="screen"><img src="${home}nulltrace/mascot.svg" alt="">
-          <div class="bio-file"><em>$</em> cat profile.txt</div>
-          <dl>
-            <dt>Work</dt><dd>IT support</dd>
-            <dt>Studying</dt><dd>Web &amp; API security</dd>
-            <dt>Writing about</dt><dd>Linux &amp; CTFs</dd>
-          </dl>
-        </div>
+        <div class="tbar"><div class="dots"><b></b><b></b><b></b></div><span>operator.json</span>${icon('terminal')}</div>
+        <dl>
+          <div><dt>name:</dt><dd>"Dron Patel"</dd></div>
+          <div><dt>focus:</dt><dd>"web &amp; API security"</dd></div>
+          <div><dt>status:</dt><dd>"learning in public"</dd></div>
+          <div><dt>principle:</dt><dd>"make it reproducible"</dd></div>
+        </dl>
       </div>
-    </div>
-  </section>
-  <div class="wrap bio-notes">
-    <section>
-      <h2><em>//</em> From IT support to security</h2>
-      <p>When someone joins a team, getting them signed in is only half the job. Which files should they see? Who approves their access? What happens when they change roles?</p>
-      <p>At ERP Buddies in Mississauga, Canada, I supported around 200 users. I helped set up new hires, managed devices with Jamf Pro and handled access across Okta, Microsoft 365 and Google Workspace.</p>
-      <p>I also supported infrastructure recovery during a contract in Toronto. That work gave me a different perspective on documentation. When another person needs to pick up where you left off, they need to know what you checked and what you’re still unsure about.</p>
     </section>
     <section>
-      <h2><em>//</em> What I’m studying</h2>
-      <p>I earned a postgraduate certificate in Cyber Security from Loyalist College in Ontario. These days, I’m especially interested in how web applications and APIs decide what each user can do.</p>
-      <p>In capture the flag (CTF) labs, I’m also building fluency with Linux. OverTheWire’s Bandit series is where I started writing about the small decisions that can be easy to skip when you already know the answer.</p>
+      <div class="eyebrow">01 / Methodology</div>
+      <h2>A calm process for noisy problems.</h2>
+      <div class="process">${steps.map(([name,desc],i)=>`<div><em>0${i+1}</em><h3>${name}</h3><p>${desc}</p></div>`).join('')}</div>
     </section>
-    <section>
-      <h2><em>//</em> Why I write</h2>
-      <p><strong>What made you try that next?</strong> That’s the question I often have when reading a walkthrough. In my own notes, I try to answer it by explaining what I expected, what I actually saw and how I chose my next step.</p>
-      ${firstRead ? `<a class="bio-read" href="${esc(firstRead.href)}">${icon('book')}<span><small>Start here</small>${esc(firstRead.title)}</span></a>` : ''}
-      <p>Spotted a mistake or found a clearer explanation? <a href="mailto:dronpatel9@gmail.com">Email me</a> with the post and the part you’d change.</p>
+    <section class="kit">
+      <div>
+        <div class="eyebrow">02 / Current toolkit</div>
+        <h2>Tools are useful. Context is the multiplier.</h2>
+        <p>My IT toolkit included Jamf Pro, Okta, Microsoft 365 and Google Workspace. In my labs, I’m learning when to use each of these tools and how to interpret the results.</p>
+        <ul>${['Linux','SSH','Burp Suite','Nmap','ffuf','Git','Python','Wireshark'].map(name=>`<li>${name}</li>`).join('')}</ul>
+      </div>
+      <div class="notes">${notes.map(([symbol,title,body])=>`<div>${icon(symbol)}<div><h3>${title}</h3><p>${body}</p></div></div>`).join('')}</div>
+    </section>
+    <section class="next-read">
+      <div><h2>Find a thread worth pulling.</h2><p>Start with Bandit or pick a platform to explore the latest CTF notes.</p></div>
+      <a class="btn primary" href="${url('writeups')}">Explore writeups →</a>
     </section>
   </div>`;
 }
