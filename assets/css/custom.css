@@ -1415,81 +1415,256 @@ main {
   font-weight: 600;
 }
 
-/* Numbered headings, driven by CSS counters (no markdown edits needed) */
+/* Load the variable Latin face only on pages that use it. */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2") format("woff2");
+}
+
+.single-post {
+  --reading-font: "Plus Jakarta Sans", var(--font-body);
+  --reading-text: #99a8bd;
+  --reading-heading: #5ee9b5;
+  --reading-border: #202c3d;
+  --reading-code: #080b0f;
+}
+
+.single-post .post-title-main {
+  color: #34d399;
+  font-size: clamp(1.75rem, 3.75vw, 3rem);
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.single-post .post-description-main {
+  font: 400 1.125rem/1.8 var(--reading-font);
+  color: var(--reading-text);
+}
+
+.single-post .post-meta-info {
+  color: #8999af;
+}
+
 .post-content-main {
   counter-reset: dsSection;
+  font: 400 1rem/2 var(--reading-font);
+  color: var(--reading-text);
+}
+
+.post-content-main :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--reading-heading);
+  font-family: var(--font-heading);
+  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  scroll-margin-top: 6rem;
+  overflow-wrap: anywhere;
+}
+
+/* This post repeats its front matter title. Keep its existing link target. */
+.post-content-main > h1#overthewire-bandit-level-0--level-1:first-child {
+  height: 0;
+  margin: 0;
+  overflow: hidden;
+  visibility: hidden;
 }
 
 .post-content-main h2 {
   counter-increment: dsSection;
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 22px;
-  color: var(--text-primary);
-  margin-top: 2.4em;
-  margin-bottom: 0.8em;
+  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+  margin: 3rem 0 1.25rem;
+  padding-left: 1.875rem;
+  position: relative;
 }
 
+/* Keep the number outside the text flow, including for multi-line titles. */
 .post-content-main h2::before {
   content: counter(dsSection, decimal-leading-zero);
-  flex-shrink: 0;
-  font-size: 13px;
-  color: var(--accent-primary);
+  position: absolute;
+  left: 0;
+  top: 0.44em;
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  color: #768ba5;
+}
+
+.post-content-main hr + h2 {
+  margin-top: 2rem;
 }
 
 .post-content-main h3 {
-  font-family: var(--font-heading);
-  font-size: 17px;
+  font-size: 1.125rem;
+  margin: 2rem 0 0.75rem;
 }
 
-.post-content-main p,
-.post-content-main li {
-  font-family: var(--font-body);
+.post-content-main strong {
+  color: #d0dae8;
+  font-weight: 600;
 }
 
-/* Callout blockquote */
-.post-content-main blockquote.blockquote-regular {
-  border-left: 3px solid var(--accent-primary);
-  background: rgba(52, 211, 153, 0.07);
+.post-content-main a {
+  text-underline-offset: 0.22em;
+}
+
+.post-content-main li::marker {
+  color: var(--accent-primary);
+}
+
+.post-content-main :not(pre) > code {
+  color: #8bf5cd;
+  background: #0b211e;
+  border-radius: 0.25rem;
+  padding: 0.1em 0.35em;
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}
+
+.post-content-main hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--reading-border);
+}
+
+.single-post .post-content-main blockquote.blockquote-regular {
+  margin: 1.5rem 0;
+  border-left: 2px solid #00c895;
+  background: #091718;
+  padding: 1rem 1.25rem;
+  color: #99f6d2;
+  font: 400 0.9375rem/1.9 var(--font-mono);
+  border-radius: 0;
   backdrop-filter: none;
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  font-size: 14.5px;
 }
 
-/* Code block header (theme JS-generated) */
-.code-block-header {
-  background: var(--bg-tertiary) !important;
-  border-bottom-color: var(--border-color) !important;
-  font-family: var(--font-mono) !important;
+.post-content-main blockquote.blockquote-regular strong {
+  color: inherit;
+  font-weight: 500;
 }
 
-.code-block-lang {
+.post-content-main blockquote.blockquote-regular p + p {
+  margin-top: 0.75em;
+}
+
+/* Mana adds the toolbar in JS. Keep the same padding before it loads. */
+.post-content-main .code-block-wrapper {
+  margin: 1.5rem 0;
+  border: 1px solid var(--reading-border);
+  background: var(--reading-code);
+  border-radius: 0.625rem;
+}
+
+.post-content-main .code-block-header {
+  background: var(--reading-code);
+  border-bottom: 1px solid var(--reading-border);
+  font: 400 0.8125rem/1.4 var(--font-mono);
+  padding: 0.25rem 0.625rem 0.25rem 1rem;
+  backdrop-filter: none;
+}
+
+.post-content-main .code-block-lang {
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  color: #8295ae;
 }
 
-.code-block-copy,
-.code-block-toggle {
-  border-color: var(--border-color) !important;
+.post-content-main :is(.code-block-copy, .code-block-toggle) {
+  border-color: transparent;
+  font: inherit;
+  color: #91a4bd;
+  padding-inline: 0.5rem;
 }
 
-.code-block-wrapper {
-  border-color: var(--border-color) !important;
+.post-content-main :is(.code-block-copy, .code-block-toggle):is(:hover, :focus-visible, .copied) {
+  color: var(--reading-heading);
+  border-color: #245a49;
+  background: #0b211e;
 }
 
-/* Markdown tables (e.g. "Command breakdown") */
+.post-content-main .code-block-wrapper.collapsed .code-block-content::after {
+  background: linear-gradient(transparent, var(--reading-code));
+}
+
+.post-content-main pre,
+.post-content-main .highlight pre {
+  background: var(--reading-code);
+  padding: 1.25rem;
+  margin: 0;
+  color: #cbd5e1;
+  font: 400 0.9375rem/1.85 var(--font-mono);
+  tab-size: 4;
+}
+
+.post-content-main pre code {
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+}
+
+/* Preserve syntax colours and keep unclassified terminal output neutral. */
+.post-content-main .chroma :is(.cl, .line) {
+  color: inherit;
+}
+
+@media (max-width: 600px) {
+  .single-post-wrapper {
+    width: calc(100% - 2.25rem);
+    padding-top: 1.5rem;
+  }
+
+  .single-post .post-description-main {
+    font-size: 1rem;
+  }
+
+  .post-content-main h2 {
+    margin-top: 2.5rem;
+    padding-left: 1.625rem;
+  }
+
+  .post-content-main h2::before {
+    top: 0.33em;
+  }
+
+  .post-content-main pre,
+  .post-content-main .highlight pre {
+    padding: 1rem;
+    font-size: 0.875rem;
+  }
+
+  .single-post .post-content-main blockquote.blockquote-regular {
+    padding: 0.875rem 1rem;
+  }
+}
+
+.single-post .post-header {
+  margin-bottom: 2rem;
+}
+
+@media (max-width: 1024px) {
+  .single-post-wrapper {
+    gap: 1.5rem;
+  }
+
+  .single-post-wrapper .post-toc {
+    margin-bottom: 0;
+  }
+}
+
+/* Allow wide tables to scroll inside the article on narrow screens. */
 .post-content-main table {
-  width: 100%;
+  display: block;
+  overflow-x: auto;
+  width: fit-content;
+  max-width: 100%;
   border-collapse: collapse;
   margin: 1.2em 0;
   font-size: 14px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
-  overflow: hidden;
 }
 
 .post-content-main th {
@@ -1575,7 +1750,9 @@ main {
 }
 
 /* --- TOC sidebar ("IN THIS DISPATCH") --- */
-.post-toc {
+.single-post-wrapper .post-toc {
+  --text-muted: #93a4ba;
+  --text-secondary: #b6c4d6;
   background-image: none;
   background-color: var(--bg-secondary);
 }
@@ -1591,6 +1768,10 @@ main {
 
 .toc-burger-icon {
   display: none;
+}
+
+.post-toc .toc-nav ul ul a {
+  font-size: 0.8125rem;
 }
 
 .toc-nav a.active {
