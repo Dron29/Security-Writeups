@@ -99,10 +99,52 @@ if(view==='platforms'){
 main.innerHTML=`<section class="wrap inner"><div class="eyebrow">CTF archive</div><h1>Platforms<em>.</em></h1><p>Browse by platform. Counts reflect published writeups.</p>${groups()}<h2><em>//</em> Tags</h2><div class="tags">${tags.map(tag=>`<a href="${url('writeups',{tag})}">#${esc(tag)}</a>`).join('')}</div></section>`
 }
 if(view==='about'){
-main.innerHTML=`<section class="wrap inner about"><div class="eyebrow">About the author</div><h1>Hi, I’m <em>Dron Patel.</em></h1>
-<p>I work in IT support and study cybersecurity. NullTrace is my notebook for capture the flag challenges and security research.</p>
-<p>I started this archive with OverTheWire’s Bandit series. I write down the question behind each step, what I expected to see and what changed my mind.</p>
-<div class="actions"><a class="btn primary" href="${url('writeups')}">Read writeups</a><a class="btn" href="https://github.com/Dron29">GitHub</a><a class="btn" href="https://www.linkedin.com/in/dronpatel29/">LinkedIn</a></div></section>`;
+  const firstRead = data.find(p=>p.href.includes('/what-is-overthewire-bandit/'));
+  main.innerHTML = `
+  <section class="hero">
+    <div class="wrap intro bio-intro">
+      <div class="copy">
+        <div class="eyebrow">About the author</div>
+        <h1>Hi, I’m <em>Dron Patel.</em></h1>
+        <p>I’m an IT support professional based in Ahmedabad, India. I’m working toward a career in penetration testing, and NullTrace is where I document what I learn along the way.</p>
+        <div class="actions">
+          <a class="btn primary" href="${url('writeups')}">${icon('folder')} Read writeups</a>
+          <a class="btn" href="https://github.com/Dron29">GitHub</a>
+          <a class="btn" href="https://www.linkedin.com/in/dronpatel29/">LinkedIn</a>
+        </div>
+      </div>
+      <div class="terminal">
+        <div class="tbar"><div class="dots"><b></b><b></b><b></b></div><span>dron@nulltrace:~</span>${icon('terminal')}</div>
+        <div class="screen"><img src="${home}nulltrace/mascot.svg" alt="">
+          <div class="bio-file"><em>$</em> cat profile.txt</div>
+          <dl>
+            <dt>Work</dt><dd>IT support</dd>
+            <dt>Studying</dt><dd>Web &amp; API security</dd>
+            <dt>Writing about</dt><dd>Linux &amp; CTFs</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="wrap bio-notes">
+    <section>
+      <h2><em>//</em> From IT support to security</h2>
+      <p>When someone joins a team, getting them signed in is only half the job. Which files should they see? Who approves their access? What happens when they change roles?</p>
+      <p>At ERP Buddies in Mississauga, Canada, I supported around 200 users. I helped set up new hires, managed devices with Jamf Pro and handled access across Okta, Microsoft 365 and Google Workspace.</p>
+      <p>I also supported infrastructure recovery during a contract in Toronto. That work gave me a different perspective on documentation. When another person needs to pick up where you left off, they need to know what you checked and what you’re still unsure about.</p>
+    </section>
+    <section>
+      <h2><em>//</em> What I’m studying</h2>
+      <p>I earned a postgraduate certificate in Cyber Security from Loyalist College in Ontario. These days, I’m especially interested in how web applications and APIs decide what each user can do.</p>
+      <p>In capture the flag (CTF) labs, I’m also building fluency with Linux. OverTheWire’s Bandit series is where I started writing about the small decisions that can be easy to skip when you already know the answer.</p>
+    </section>
+    <section>
+      <h2><em>//</em> Why I write</h2>
+      <p><strong>What made you try that next?</strong> That’s the question I often have when reading a walkthrough. In my own notes, I try to answer it by explaining what I expected, what I actually saw and how I chose my next step.</p>
+      ${firstRead ? `<a class="bio-read" href="${esc(firstRead.href)}">${icon('book')}<span><small>Start here</small>${esc(firstRead.title)}</span></a>` : ''}
+      <p>Spotted a mistake or found a clearer explanation? <a href="mailto:dronpatel9@gmail.com">Email me</a> with the post and the part you’d change.</p>
+    </section>
+  </div>`;
 }
 if(view!=='home')document.title=view[0].toUpperCase()+view.slice(1)+' | NullTrace';
 let refresh;
