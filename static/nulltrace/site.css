@@ -157,3 +157,30 @@ footer>div{gap:15px}footer span{width:100%}.filters button{padding:7px}
   .bio-intro h1{font-size:clamp(1.7rem,8.1vw,3.5rem)}
   .bio-intro .screen img{width:44%}
 }
+
+/* Platform shortcuts in the primary navigation */
+.platform-picker{position:relative;height:100%;display:flex;align-items:center}
+#pick-platform{gap:.45rem;height:100%;text-transform:inherit;letter-spacing:inherit}
+#pick-platform[aria-expanded=true]{color:var(--mint)}
+#pick-platform[aria-expanded=true] svg{transform:rotate(180deg)}
+#platform-links{
+  position:absolute;z-index:1;top:calc(100% + 4px);left:50%;transform:translateX(-50%);
+  width:16.5rem;max-height:65vh;overflow:auto;padding:.4rem;
+  background:var(--surface);border:1px solid #2c3c45;border-radius:10px;
+  box-shadow:0 14px 40px #0008;text-transform:none;letter-spacing:normal;
+}
+#platform-links a{
+  display:flex;gap:.75rem;min-height:44px;height:auto;padding:.65rem .75rem;
+  border-radius:6px;color:#c4ced9;overflow-wrap:anywhere;outline-offset:-2px;
+}
+#platform-links a[aria-current]:after{display:none}
+#platform-links a:is(:hover,:focus-visible,[aria-current]){background:#0c2b24;color:var(--mint)}
+#platform-links .ico{color:var(--mint);width:1rem}
+#platform-links small{margin-left:auto;font-size:.8125rem;color:var(--dim)}
+#platform-links a:last-child{border-top:1px solid var(--line);margin-top:5px;border-radius:0}
+@media(max-width:900px){
+  #head nav.open{max-height:calc(100dvh - 80px);overflow-y:auto;grid-template-columns:minmax(0,1fr)}
+  .platform-picker{display:block;height:auto}
+  #pick-platform{height:auto;width:100%;justify-content:space-between;padding:12px}
+  #platform-links{position:static;transform:none;width:100%;max-height:none;box-shadow:none;background:var(--bg)}
+}

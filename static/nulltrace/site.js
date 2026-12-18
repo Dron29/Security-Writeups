@@ -46,10 +46,36 @@ const main=$('main'), dialog=$('dialog');
 let timer;
 function notice(t){clearTimeout(timer);$('.toast').textContent=t;timer=setTimeout(()=>$('.toast').textContent='',2400)}
 const logo='<a class="logo" href="'+home+'"><img src="'+home+'nulltrace/mark.svg" alt=""><span>NULLTRACE<small>DRON SECURITY</small></span></a>';
-$('#head').innerHTML=`<div class="wrap bar">${logo}<nav aria-label="Main">${['home','writeups','platforms','about'].map(v=>`<a ${v===view?'aria-current="page"':''} href="${v==='home'?home:url(v)}">${v}</a>`).join('')}</nav><div class="tools">
+const platformMenu = `<div class="platform-picker">
+  <button id="pick-platform" aria-expanded="false" aria-controls="platform-links" class="${view==='platforms'?'active':''}">Platforms<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
+  <div id="platform-links" hidden>
+    ${['',...platforms].map(p=>`<a href="${url('writeups',p?{platform:p}:{})}">${icon(symbols[p]|| (p?'flag':'grid'))}<span>${esc(p||'All writeups')}</span><small>${pad(p?per(p):data.length)}</small></a>`).join('')}
+    <a href="${url('platforms')}">${icon('folder')}Platforms &amp; tags</a>
+  </div>
+</div>`;
+$('#head').innerHTML=`<div class="wrap bar">${logo}<nav aria-label="Main">${['home','writeups','platforms','about'].map(v=>v==='platforms'?platformMenu:`<a ${v===view?'aria-current="page"':''} href="${v==='home'?home:url(v)}">${v}</a>`).join('')}</nav><div class="tools">
 <button class="search" aria-label="Search writeups">${icon('search')}<span>Search</span><kbd>Ctrl K</kbd></button>
 <a class="square savedLink" aria-label="Saved writeups" title="Saved writeups" href="${url('saved')}">${icon('bookmark')}</a>
 <button class="square menu" aria-label="Menu" aria-expanded="false">${icon('menu')}</button></div></div>`;
+const picker=$('.platform-picker'), trigger=$('#pick-platform'), links=$('#platform-links');
+function showPlatforms(open){
+  links.hidden=!open;
+  trigger.setAttribute('aria-expanded',String(open));
+}
+trigger.onclick=()=>showPlatforms(links.hidden);
+trigger.onkeydown=e=>{
+  if(e.key==='ArrowDown'){
+    e.preventDefault();
+    showPlatforms(true);
+    links.querySelector('a').focus();
+  }
+};
+function closeOutside(e){
+  if(!links.hidden && !picker.contains(e.target))showPlatforms(false);
+}
+document.addEventListener('click',closeOutside);
+document.addEventListener('focusin',closeOutside);
+window.addEventListener('pageshow',()=>showPlatforms(false));
 $('.menu').onclick=()=>$('.menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'));
 $('footer').innerHTML=`<div class="wrap"><span>© ${new Date().getFullYear()} Dron Patel</span><a href="https://github.com/Dron29">GitHub</a><a href="https://www.linkedin.com/in/dronpatel29/">LinkedIn</a><a href="mailto:dronpatel9@gmail.com">Email</a></div>`;
 function card(p){
@@ -157,6 +183,15 @@ main.innerHTML=`<section class="wrap inner"><div class="eyebrow">NullTrace archi
 <div class="count" role="status"></div><div class="cards"></div></div></div></section>`;
 const q=$('#query');q.value=params.get('q')||'';
 refresh=()=>{
+if(!only){
+  const heading=platform?platform+' writeups':'CTF writeups';
+  $('.inner h1').firstChild.textContent=heading;
+  document.title=heading+' | NullTrace';
+  links.querySelectorAll('a').forEach((link,i)=>{
+    if(i===platforms.indexOf(platform)+1)link.setAttribute('aria-current','true');
+    else link.removeAttribute('aria-current');
+  });
+}
 const base=data.filter(p=>!only||saved.has(p.id));
 const list=base.filter(p=>(!platform||p.platform===platform)&&(!tag||p.tags.includes(tag))&&match(p,q.value));
 $('.filters').innerHTML=['',...platforms].map((p,i)=>`<button data-platform="${i}" aria-pressed="${platform===p}">${esc(p||'All platforms')}<span>${pad(base.filter(a=>!p||p===a.platform).length)}</span></button>`).join('');
@@ -197,6 +232,13 @@ $('dialog button').onclick=()=>dialog.close();
 dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 document.addEventListener('keydown',e=>{
 if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();dialog.open?dialog.close():showSearch()}
-if(e.key==='Escape'){$('nav').classList.remove('open');$('.menu').setAttribute('aria-expanded','false')}
+if(e.key==='Escape'&&!dialog.open){
+  if(!links.hidden){showPlatforms(false);trigger.focus()}
+  else if($('nav').classList.contains('open')){
+    $('nav').classList.remove('open');
+    $('.menu').setAttribute('aria-expanded','false');
+    $('.menu').focus();
+  }
+}
 if(dialog.open&&e.key==='Enter'&&e.target===$('dialog input'))$('#results a')?.click();
 });
