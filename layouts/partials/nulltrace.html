@@ -7,8 +7,8 @@
 <meta name="description" content="{{ .Description | default "Dron Patel’s CTF writeups and security notes from OverTheWire, TryHackMe and Hack The Box." }}">
 <link rel="canonical" href="{{ .Permalink }}">
 <link rel="icon" href="{{ "nulltrace/mark.svg" | relURL }}">
-<link rel="stylesheet" href="{{ "nulltrace/site.css" | relURL }}">
-<script defer src="{{ "nulltrace/site.js" | relURL }}"></script>
+<link rel="stylesheet" href="{{ "nulltrace/site.css" | relURL }}?v={{ substr (sha256 (readFile "static/nulltrace/site.css")) 0 12 }}">
+<script defer src="{{ "nulltrace/site.js" | relURL }}?v={{ substr (sha256 (readFile "static/nulltrace/site.js")) 0 12 }}"></script>
 </head>
 <body data-home="{{ .Site.Home.RelPermalink }}" data-archive="{{ with .Site.GetPage "/posts" }}{{ .RelPermalink }}{{ end }}" data-view="{{ if .IsHome }}home{{ else }}writeups{{ end }}">
 <a class="skip" href="#main">Skip to content</a>
