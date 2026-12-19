@@ -34,6 +34,11 @@ main{min-height:calc(100vh - 210px);outline:none}
 .intro{display:grid;grid-template-columns:1.23fr 1fr;align-items:center;gap:5%;padding-block:clamp(72px,7.15vw,106px)}
 .eyebrow{display:flex;gap:13px;align-items:center;text-transform:uppercase;font-size:.81rem;letter-spacing:.155em;color:var(--mint);font-weight:bold}
 .eyebrow:before{content:'';width:34px;height:2px;background:currentColor}
+.hero .eyebrow{gap:9px}
+.hero .eyebrow:before{
+  width:1.5em;height:1.5em;flex:none;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 3.5 5.5V11c0 5 3.5 8.7 8.5 11 5-2.3 8.5-6 8.5-11V5.5Z M12 12v3' fill='none' stroke='black' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='10.5' r='2.1'/%3E%3C/svg%3E") center/contain no-repeat;
+}
 h1{font-size:clamp(2.7rem,4.8vw,4.14rem);line-height:1.08;letter-spacing:-.066em;margin:25px 0 22px}
 .copy>p,.inner>p{max-width:545px;line-height:1.65;font-size:1.15rem;color:#adbac8;text-wrap:pretty}
 .actions{gap:14px;margin-top:32px;flex-wrap:wrap}
