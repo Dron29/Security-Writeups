@@ -162,8 +162,36 @@ h1{font-size:clamp(2rem,7.8vw,3.8rem)}.terminal{width:100%;max-width:560px}.scre
 .tbar,.status{padding:0 14px;font-size:.75rem;height:41px}.dots{gap:5px}.dots b{width:8px;height:8px}
 .screen{padding:19px 5% 12px}#log{font-size:.9rem;height:152px}#log span{font-size:.83rem}
 .screen img{width:51%;right:0}.latest{padding-top:38px}.heading a{font-size:.83rem;gap:6px}
-.card h3{margin-top:14px}.cardbar{letter-spacing:.06em;font-size:.7rem}.cards{margin-top:19px}.meta{gap:9px;font-size:.84rem}h3{font-size:1.19rem}
+h3{font-size:1.19rem}
+.cards{margin-top:18px;gap:14px}
+.card{
+  --pad:15px;container-type:inline-size;display:grid;grid-template-columns:auto auto 1fr;
+  grid-template-areas:"platform level save" "title title title" "summary summary summary"
+                      "tags tags tags" "details details details";
+  align-items:center;border-radius:13px;
+}
+.cardbar,.meta,.cardfoot{display:contents}
+.cardbar>span{grid-area:platform;padding-left:var(--pad);font-size:.7rem;letter-spacing:.065em;overflow-wrap:anywhere}
+.level{grid-area:level;gap:6px;margin-left:14px;font-size:.73rem;overflow-wrap:anywhere}
+.level:before{flex:none;width:5px;height:5px}
+.save{grid-area:save;width:44px;height:44px;margin:1px 3px 1px auto}
+.card h3{grid-area:title;margin:2px var(--pad) 8px;font-size:1.1rem;line-height:1.3;text-wrap:balance}
+.card p{grid-area:summary;margin:0 var(--pad) 14px;line-height:1.5;font-size:.91rem}
+.card .tags{grid-area:tags;gap:6px;margin:0 var(--pad) 14px}
+.card .tags:empty{display:none}
+.card .tags a{font-size:.7rem;padding:3px 6px}
+.card .read-row,.cardbar time,.card .duration{grid-area:details}
+.card .read-row{gap:6px;justify-content:flex-end;font-size:.76rem;min-height:42px}
+.read-row span{font-size:1rem}
+.cardbar time,.card .duration{justify-self:start;font: .7rem var(--mono);text-transform:none;letter-spacing:0;pointer-events:none}
+.cardbar time{margin-left:var(--pad)}
+.card .duration{margin-left:calc(var(--pad) + 14ch);gap:5px}
+.duration .ico{width:13px;height:13px}
 .filters button{padding:7px}
+}
+@container (max-width:19rem){
+.card .read-row{font-size:0;gap:0}
+.card .read-row span{font-size:1.1rem}
 }
 @media(max-width:370px){.btn .ico,.heading a .ico{display:none}.btn{font-size:.8rem}h2{font-size:1.25rem}.status{font-size:.75rem;padding:0 8px}.screen img{width:44%}#log{width:57%}}
 /* Both lines have 19 characters. Keep their full dimensions while revealing them. */
