@@ -178,16 +178,17 @@ Bandit is primarily a way to build foundational Linux, command-line, and problem
 
 After that, you'll need to expand into areas such as:
 
-- Networking
-- Web application security
-- Authentication and authorization
-- Active Directory
-- Privilege escalation
-- Vulnerability research
-- Cloud security
-- Scripting and automation
-- Enumeration and reconnaissance
-- Secure coding and application architecture
+- {{< topic-icon "network" >}} Networking
+- {{< topic-icon "browser" >}} Web application security
+- {{< topic-icon "key" >}} Authentication and authorization
+- {{< topic-icon "directory" >}} Active Directory
+- {{< topic-icon "chevrons" >}} Privilege escalation
+- {{< topic-icon "research" >}} Vulnerability research
+- {{< topic-icon "cloud" >}} Cloud security
+- {{< topic-icon "terminal" >}} Scripting and automation
+- {{< topic-icon "radar" >}} Enumeration and reconnaissance
+- {{< topic-icon "secure-code" >}} Secure coding and application architecture
+{.security-topics role="list"}
 
 Think of Bandit as **one building block**, not the entire building.
 

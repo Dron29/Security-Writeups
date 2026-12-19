@@ -2161,3 +2161,25 @@ main {
   border-radius: 4px;
   font-family: var(--font-mono);
 }
+
+/* Keep wrapped topic names aligned with their first line. */
+.post-content-main ul.security-topics {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+  display: grid;
+  gap: 0.8rem;
+}
+.post-content-main .security-topics > li {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 2.1rem;
+  line-height: 1.65;
+}
+.post-content-main .security-topics > li > svg {
+  position: absolute;
+  left: 0;
+  top: 0.825em;
+  transform: translateY(-50%);
+  color: var(--accent-primary);
+}
