@@ -44,7 +44,7 @@ You can learn how to run `nmap`, `ffuf`, Metasploit, or other security tools, bu
 
 That's where Bandit is useful.
 
-### 1. It builds real terminal fluency
+### 2.1 It builds real terminal fluency {#1-it-builds-real-terminal-fluency}
 
 You're not simply reading about Linux commands.
 
@@ -63,7 +63,7 @@ file
 
 become tools for investigation rather than commands you memorized from a tutorial.
 
-### 2. It's free and requires almost no setup
+### 2.2 It's free and requires almost no setup {#2-its-free-and-requires-almost-no-setup}
 
 You don't need to download a vulnerable virtual machine or spend hours configuring a lab.
 
@@ -71,7 +71,7 @@ All you need is an SSH client and an internet connection.
 
 Linux and macOS already include SSH, while modern versions of Windows provide SSH through PowerShell and Windows Terminal.
 
-### 3. It teaches you to think instead of just following instructions
+### 2.3 It teaches you to think instead of just following instructions {#3-it-teaches-you-to-think-instead-of-just-following-instructions}
 
 The most valuable part of Bandit isn't memorizing commands.
 
@@ -81,7 +81,7 @@ It's developing the habit of asking:
 
 That mindset becomes increasingly important when you move from controlled CTF environments into penetration testing, bug bounty hunting, and security research.
 
-### 4. The difficulty increases gradually
+### 2.4 The difficulty increases gradually {#4-the-difficulty-increases-gradually}
 
 Bandit doesn't throw advanced exploitation techniques at you immediately.
 
