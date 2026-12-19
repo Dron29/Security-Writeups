@@ -166,6 +166,32 @@ h1{font-size:clamp(2rem,7.8vw,3.8rem)}.terminal{width:100%;max-width:560px}.scre
 .filters button{padding:7px}
 }
 @media(max-width:370px){.btn .ico,.heading a .ico{display:none}.btn{font-size:.8rem}h2{font-size:1.25rem}.status{font-size:.75rem;padding:0 8px}.screen img{width:44%}#log{width:57%}}
+/* Both lines have 19 characters. Keep their full dimensions while revealing them. */
+@media screen and (prefers-reduced-motion:no-preference){
+  .copy h1{container-type:inline-size}
+  @container (min-width:11em){
+    .type-line{
+      --start:120ms;display:inline-block;position:relative;
+      animation:reveal-line 950ms steps(19,end) var(--start) backwards,
+                wait-line var(--start) step-end;
+    }
+    em.type-line{--start:1250ms}
+    .type-line::after{
+      content:'';position:absolute;top:9%;bottom:9%;width:.055em;background:var(--mint);
+      opacity:0;pointer-events:none;
+      animation:track-line 950ms steps(19,end) var(--start) forwards,
+                show-caret 1130ms linear var(--start);
+    }
+    em.type-line::after{animation-duration:950ms,1450ms}
+  }
+  @keyframes wait-line{from{opacity:0}to{opacity:1}}
+  @keyframes reveal-line{
+    from{clip-path:inset(0 calc(100% - .055em) 0 0)}
+    to{clip-path:inset(0 -.055em 0 0)}
+  }
+  @keyframes track-line{from{left:0}to{left:100%}}
+  @keyframes show-caret{0%,90%{opacity:1}100%{opacity:0}}
+}
 .copy h1{font-size:clamp(2rem,3.7vw,3rem);line-height:1.16;letter-spacing:-.045em}
 @media(max-width:900px){.copy h1{font-size:clamp(1.625rem,7.5vw,2.625rem)}}
 .heading a{font-family:var(--mono)}

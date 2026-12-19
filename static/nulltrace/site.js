@@ -113,7 +113,7 @@ $('.screen').onclick=()=>input.focus();
 }
 if(view==='home'){
 main.innerHTML=`<section class="hero"><div class="wrap intro"><div class="copy"><div class="eyebrow">Cybersecurity research</div>
-<h1>Exploring security.<br><em>Beyond the surface.</em></h1>
+<h1><span class="type-line">Exploring security.</span><br><em class="type-line">Beyond the surface.</em></h1>
 <p>My CTF writeups and field notes from OverTheWire, TryHackMe and Hack The Box. What I tried, what worked and why.</p>
 <div class="actions"><a class="btn primary" href="${url('writeups')}">${icon('folder')} Browse writeups</a><a class="btn" href="${url('about')}">${icon('person')} About me</a></div>
 </div>${term}</div></section>
