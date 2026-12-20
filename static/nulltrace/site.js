@@ -3,6 +3,10 @@ const $ = s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {home,view:defaultView}=document.body.dataset;
 const paths={
+route:'<circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+check:'<path d="M4 12l5 5L20 6"/>',
+share:'<circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="5" cy="12" r="3"/><path d="M8 11l7-5M8 13l7 5"/>',
+link:'<path d="M10 14l4-4M9 9l-4 4a4 4 0 0 0 6 6l3-3M15 15l4-4a4 4 0 0 0-6-6l-3 3"/>',
 search:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/>',
 bookmark:'<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/>',
 terminal:'<path d="m4 6 6 6-6 6m9 0h7"/>',
@@ -19,6 +23,7 @@ grid:'<path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/>'
 };
 const icon=n=>'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[n]+'</svg>';
 function url(v,values={}) {
+  if(['roadmap','about'].includes(v))return home+v+'/';
   const archive = document.body.dataset.archive;
   const isArchive = v==='writeups' && archive;
   const query = new URLSearchParams(isArchive ? values : {view:v,...values}).toString();
@@ -39,22 +44,148 @@ const per=p=>data.filter(a=>a.platform===p).length;
 const date=s=>new Date(s+'T12:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
 const match=(p,q)=>q.toLowerCase().trim().split(/\s+/).every(w=>[p.title,p.platform,p.summary,p.level,...p.tags].join(' ').toLowerCase().includes(w.replace(/^#/,'')));
 const params=new URLSearchParams(location.search);
-const view=(['home','writeups','platforms','about','saved'].includes(params.get('view'))?params.get('view'):defaultView);
+const view=(['home','writeups','platforms','about','saved','roadmap'].includes(params.get('view'))?params.get('view'):defaultView);
 let saved=new Set();
 try{saved=new Set(JSON.parse(localStorage.getItem('nulltrace-saved')||'[]'))}catch{}
 const main=$('main'), dialog=$('dialog');
 let timer;
 function notice(t){clearTimeout(timer);$('.toast').textContent=t;timer=setTimeout(()=>$('.toast').textContent='',2400)}
+const posts=data.filter(p=>p.order!=='').sort((a,b)=>a.order-b.order);
+const readStore=(k,fallback)=>{try{return JSON.parse(localStorage.getItem('nulltrace-'+k))??fallback}catch{return fallback}};
+function saveStore(k,v){try{localStorage.setItem('nulltrace-'+k,JSON.stringify(v))}catch{notice('Browser storage is unavailable')}}
+const historyList=readStore('recent',[]).map(id=>data.find(p=>p.id===id)).filter(Boolean);
+const finished=new Set(readStore('completed',[]));
+const countDone=()=>posts.filter(p=>finished.has(p.id)).length;
+const nextRead=()=>historyList.find(p=>posts.includes(p)&&!finished.has(p.id))||posts.find(p=>!finished.has(p.id));
+const shortTitle=p=>p.order==='0'?'Introduction to Bandit':p.title.replace(/^OverTheWire Bandit /,'');
+const resumeUrl=p=>p.href+(readStore('position:'+p.id,'')?'#'+encodeURIComponent(readStore('position:'+p.id,'')):'');
+const readLink=()=>nextRead()?`<a class="btn primary" href="${resumeUrl(nextRead())}">${icon('book')} ${historyList.length||countDone()?'Continue reading':'Start reading'}</a>`:`<a class="btn" href="${url('writeups')}">Browse writeups</a>`;
+function switchRead(p){
+  if(finished.has(p.id))finished.delete(p.id);else finished.add(p.id);
+  saveStore('completed',[...finished]);
+  notice(finished.has(p.id)?'Marked as read':'Marked as unread')
+}
+function trail(){
+ const next=nextRead();
+ return `<div class="wrap trail">
+ <div class="pathmark">${icon('route')}</div><div><small>${countDone()===posts.length?'Series up to date':historyList.length?'Continue reading':'Start here'}</small><strong>${next?esc(shortTitle(next)):'OverTheWire Bandit'}</strong></div>
+ <div class="meter"><span>${countDone()} of ${posts.length} read</span><progress max="${posts.length}" value="${countDone()}"></progress></div>
+ <a href="${url('roadmap')}" class="link">Bandit roadmap</a>
+ ${next?`<a class="mini" href="${resumeUrl(next)}">${icon('book')} ${historyList.length?'Resume':countDone()?'Read next':'Read intro'}</a>`:''}</div>`;
+}
+function calendar(){
+ const today=new Date(), last=Date.UTC(today.getFullYear(),today.getMonth(),today.getDate()), day=86400000;
+ const start=last-(25*7+new Date(last).getUTCDay())*day;
+ const days=Array.from({length:182},(_,i)=>start+i*day);
+ const cells=days.map(t=>{
+ const key=new Date(t).toISOString().slice(0,10), dayPosts=data.filter(p=>p.date===key);
+ return dayPosts.length?`<a href="${esc(dayPosts[0].href)}" aria-label="${date(key)} · ${esc(dayPosts[0].title)}" title="${date(key)} · ${esc(dayPosts[0].title)}"></a>`:`<i ${t>last?'style="visibility:hidden"':''}></i>`
+ }).join('');
+ return `<article class="activity panel"><h3>Publishing activity</h3><p>${data.filter(p=>Date.parse(p.date)>=start&&Date.parse(p.date)<=last).length} posts in the last 26 weeks</p><div class="heat">${cells}</div><div class="months">${[0,5,10,15,20,25].map(w=>'<span>'+new Date(start+w*7*day).toLocaleDateString('en',{month:'short',timeZone:'UTC'})+'</span>').join('')}</div></article>`
+}
+function roadmap(){
+ const next=nextRead(),last=Number(posts.at(-1)?.order||0);
+ main.innerHTML=`<section class="wrap pathpage"><div class="eyebrow">Learning roadmap</div>
+ <h1>OverTheWire <em>Bandit</em></h1>
+ <p>Start with the beginner’s guide, then follow the levels in order.</p>
+ <div class="route-grid"><div><h2>Reading order</h2><ol class="timeline">
+ ${posts.map(p=>`<li class="${finished.has(p.id)?'done':next===p?'current':''}"><span class="pin">${icon(finished.has(p.id)?'check':p.order==='0'?'book':'terminal')}</span>
+ <div><a href="${esc(resumeUrl(p))}">${esc(shortTitle(p))}</a><small>${finished.has(p.id)?'Read':next===p?'Up next':'Published'} · ${p.mins} min · ${esc(p.level)}</small></div>
+ <button class="toggle-read" aria-pressed="${finished.has(p.id)}" data-order="${p.order}">${finished.has(p.id)?'Mark unread':'Mark read'}</button></li>`).join('')}
+ ${[1,2,3].map(n=>`<li class="planned"><span class="pin">${icon('clock')}</span><div>Level ${last+n-1} → Level ${last+n}</div><small>Upcoming</small></li>`).join('')}</ol></div>
+ <div class="route-side"><div class="panel"><h3>Your progress</h3>
+ <strong>${countDone()} / ${posts.length}</strong> read
+ <progress value="${countDone()}" max="${posts.length}"></progress>
+ <p>${next?'Next up · '+esc(shortTitle(next)):'You’ve read every published part.'}</p>${readLink()}
+ <small>Progress stays in this browser.</small></div>
+ ${calendar()}</div></div></section>`;
+ document.querySelectorAll('[data-order].toggle-read').forEach(b=>b.onclick=()=>{
+ const p=posts.find(a=>a.order===b.dataset.order);switchRead(p);roadmap();$('.toggle-read[data-order="'+p.order+'"]').focus({preventScroll:true});
+ });
+}
+function recent(){
+ return historyList.length?`<section class="wrap recent"><div class="heading"><h2>Recently opened</h2><button id="forget">Clear history</button></div>${historyList.map(p=>`<a href="${esc(resumeUrl(p))}">${icon('book')}${esc(p.title)}</a>`).join('')}</section>`:''
+}
+async function copyText(text,success){
+ try{await navigator.clipboard.writeText(text);notice(success)}
+ catch{const el=document.createElement('textarea');el.value=text;document.body.append(el);el.select();let ok=false;try{ok=document.execCommand('copy')}catch{}el.remove();if(ok)notice(success);else window.prompt('Copy this text',text)}
+}
+function article(p){
+ document.title=p.title+' | NullTrace';
+ saveStore('recent',[p.id,...historyList.map(x=>x.id).filter(id=>id!==p.id)].slice(0,6));
+ const prose=$('.prose'), reader=$('.reader'), guide=$('.guide'), index=posts.indexOf(p);
+ const siblings=index<0?[]:posts;
+ const headings=[...prose.querySelectorAll('h2')];
+ const toc=[...prose.querySelectorAll('h2,h3')].map(h=>{
+  const sub=h.tagName==='H3';
+  return '<a class="'+(sub?'subsection':'section-link')+'" href="#'+esc(h.id)+'">'+(sub?'':'<b>'+pad(headings.indexOf(h)+1)+'</b>')+esc(h.textContent)+'</a>'
+ }).join('');
+ const tagsHTML=p.tags.map(tag=>`<a href="${url('writeups',{tag})}">#${esc(tag)}</a>`).join('');
+ $('.reading-head').innerHTML=`<div class="crumbs"><a href="${url('writeups')}">Writeups</a> / <a href="${url('writeups',{platform:p.platform})}">${esc(p.platform)}</a>${index>=0?' / <a href="'+url('roadmap')+'">Bandit</a>':''}</div>
+ <h1>${esc(p.title)}</h1>
+ <div class="byline">${esc(p.level)} · ${date(p.date)} · ${p.mins} min read${p.modified!==p.date?' · Updated '+date(p.modified):''}</div>
+ <div class="reader-buttons"><button class="save" aria-label="Bookmark writeup" data-i="${p.i}" aria-pressed="${saved.has(p.id)}">${icon('bookmark')} Save</button>
+ <button id="share">${icon('share')} Share</button><button id="copylink">${icon('link')} Copy link</button>
+ <button id="prefs" aria-label="Reading preferences" aria-expanded="false" aria-controls="prefs-menu">Aa<span> Reading</span></button></div>
+ <div id="prefs-menu" hidden><label>Text size<select id="scale"><option value="1">Standard</option><option value="1.125">Large</option><option value="1.25">Extra large</option></select></label>
+ <label>Line width<select id="measure"><option value="46">Standard</option><option value="37">Narrow</option><option value="52">Wide</option></select></label></div>
+ <details class="toc-mobile"><summary>On this page</summary>${toc}</details>`;
+ const canonical=new URL(p.href,'https://dron29.github.io').href;
+ $('#copylink').onclick=()=>copyText(canonical,'Article link copied');
+ $('#share').onclick=async()=>{if(navigator.share)try{await navigator.share({url:canonical,title:p.title});return}catch(e){if(e.name==='AbortError')return}copyText(canonical,'Share link copied')};
+ $('#prefs').onclick=()=>{const m=$('#prefs-menu');m.hidden=!m.hidden;$('#prefs').setAttribute('aria-expanded',!m.hidden)};
+ for(const key of ['scale','measure']){
+ const sel=$('#'+key);sel.value=readStore(key,sel.value);
+ const apply=()=>reader.style.setProperty('--'+key,Number(sel.value)+'rem');apply();sel.onchange=()=>{apply();saveStore(key,sel.value)}
+ }
+ guide.innerHTML=`<div class="onpage"><strong>On this page</strong>${toc}</div>`;
+ if(p.order==='1'){
+ const hint=document.createElement('details');hint.className='hint';hint.innerHTML='<summary>Try it first · Reading hint</summary><p>Before opening the walkthrough, write down the goal in your own words. Which detail in the brief tells you when you’re done?</p>';headings[2]?.before(hint);
+ }
+ const take=prose.querySelector('#key-takeaways');
+ if(take){take.classList.add('take');take.nextElementSibling?.classList.add('take-body')}
+ else if(p.order==='0')prose.insertAdjacentHTML('beforeend','<div class="take-body"><strong>Key takeaway</strong><p>Bandit builds confidence with the Linux terminal. Keep a note of the clue that helped you choose each step.</p></div>');
+ prose.querySelectorAll('pre').forEach(pre=>{
+ const code=pre.querySelector('code');if(!code)return;
+ const bar=document.createElement('div');bar.className='codebar';bar.textContent=code.dataset.lang||'Text';
+ const copy=document.createElement('button');copy.textContent='Copy';copy.onclick=()=>copyText(code.textContent,'Copied');bar.append(copy);pre.before(bar);
+ });
+ prose.querySelectorAll('table').forEach(el=>{const box=document.createElement('div');box.className='table-scroll';el.before(box);box.append(el)});
+ const related=data.filter(v=>v!==p&&v!==siblings[index-1]&&v!==siblings[index+1]&&v.tags.some(t=>p.tags.includes(t))).slice(0,3);
+ const neighbor=(a,label)=>a?`<a href="${esc(a.href)}"><small>${label}</small>${esc(shortTitle(a))}</a>`:'';
+ prose.insertAdjacentHTML('afterend',`<div class="after-read"><div class="tags">${tagsHTML}</div>
+ <div class="complete">${index>=0?`<a class="link" href="${url('roadmap')}">Bandit roadmap</a>`:''}<button id="finish" class="btn"></button></div>
+ <h3>Related reading</h3><div class="neighbors">${neighbor(siblings[index-1],'Previous in series')}${neighbor(siblings[index+1],'Next in series')}</div>
+ ${related.length?`${related.map(r=>`<a class="related" href="${esc(r.href)}">${icon('book')} ${esc(r.title)}</a>`).join('')}`:''}
+ </div>`);
+ const finish=$('#finish'),markRead=()=>{finish.textContent=finished.has(p.id)?'Mark unread':'Mark as read';finish.setAttribute('aria-pressed',finished.has(p.id))};markRead();
+ finish.onclick=()=>{switchRead(p);markRead()};
+ $('.toc-mobile').onclick=e=>{if(e.target.closest('a'))$('.toc-mobile').open=false};
+ const bar=document.createElement('div');bar.className='scroll-progress';reader.prepend(bar);
+ let last='';
+ function update(){
+ const h=headings.filter(x=>x.getBoundingClientRect().top<=125).pop();
+ bar.style.width=Math.min(100,100*window.scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+'%';
+ if(h&&last!==h.id){
+ last=h.id;try{localStorage.setItem('nulltrace-position:'+p.id,JSON.stringify(last))}catch{}
+ guide.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+last));
+ const active=guide.querySelector('a.active');
+ if(active)guide.scrollTop=Math.max(0,active.offsetTop-100);
+ }
+ }
+ window.addEventListener('scroll',update,{passive:true});update();
+}
+
 const logo='<a class="logo" href="'+home+'"><img src="'+home+'nulltrace/mark.svg" alt=""><span>NULLTRACE<small>DRON SECURITY</small></span></a>';
 const platformMenu = `<div class="platform-picker">
   <button id="pick-platform" aria-expanded="false" aria-controls="platform-links" class="${view==='platforms'?'active':''}">Platforms<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></button>
   <div id="platform-links" hidden>
-    ${['',...platforms].map(p=>`<a href="${url('writeups',p?{platform:p}:{})}">${icon(symbols[p]|| (p?'flag':'grid'))}<span>${esc(p||'All writeups')}</span><small>${pad(p?per(p):data.length)}</small></a>`).join('')}
+    ${['',...platforms].map(p=>`<a href="${url('writeups',p?{platform:p}:{})}">${icon(symbols[p]|| (p?'flag':'grid'))}<span>${esc(p||'All writeups')}</span><small>${p&&!per(p)?'Coming soon':pad(p?per(p):data.length)}</small></a>`).join('')}
     <a href="${url('platforms')}">${icon('folder')}Platforms &amp; tags</a>
   </div>
 </div>`;
-$('#head').innerHTML=`<div class="wrap bar">${logo}<nav aria-label="Main">${['home','writeups','platforms','about'].map(v=>v==='platforms'?platformMenu:`<a ${v===view?'aria-current="page"':''} href="${v==='home'?home:url(v)}">${v}</a>`).join('')}</nav><div class="tools">
-<button class="search" aria-label="Search writeups">${icon('search')}<span>Search</span><kbd>Ctrl K</kbd></button>
+$('#head').innerHTML=`<div class="wrap bar">${logo}<nav aria-label="Main">${['home','writeups','roadmap','platforms','about'].map(v=>v==='platforms'?platformMenu:`<a ${(v===view||v==='writeups'&&view==='article')?'aria-current="page"':''} href="${v==='home'?home:url(v)}">${v}</a>`).join('')}</nav><div class="tools">
+<button class="search" aria-label="Search NullTrace">${icon('search')}<span>Search</span><kbd>Ctrl K</kbd></button>
 <a class="square savedLink" aria-label="Saved writeups" title="Saved writeups" href="${url('saved')}">${icon('bookmark')}</a>
 <button class="square menu" aria-label="Menu" aria-expanded="false">${icon('menu')}</button></div></div>`;
 const picker=$('.platform-picker'), trigger=$('#pick-platform'), links=$('#platform-links');
@@ -75,7 +206,7 @@ function closeOutside(e){
 }
 document.addEventListener('click',closeOutside);
 document.addEventListener('focusin',closeOutside);
-window.addEventListener('pageshow',()=>showPlatforms(false));
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();else showPlatforms(false)});
 $('.menu').onclick=()=>$('.menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'));
 function card(p){
 return `<article class="card">
@@ -88,7 +219,7 @@ return `<article class="card">
 <span class="duration">${icon('clock')}${p.mins} min</span></div>
 <div class="read-row" aria-hidden="true">Read writeup <span>↗</span></div></article>`
 }
-function groups(){return '<div class="groups">'+platforms.map(p=>`<a href="${url('writeups',{platform:p})}">${icon(symbols[p]||'flag')}<strong>${esc(p)}</strong><span>${pad(per(p))}</span></a>`).join('')+'</div>'}
+function groups(){return '<div class="groups">'+platforms.map(p=>`<a href="${url('writeups',{platform:p})}">${icon(symbols[p]||'flag')}<strong>${esc(p)}</strong><span>${per(p)?pad(per(p)):'Coming soon'}</span></a>`).join('')+'</div>'}
 const term=`<div class="terminal">
 <div class="tbar"><div class="dots"><b></b><b></b><b></b></div><span>dron@nulltrace:~</span><button id="help" aria-label="Terminal help" title="Terminal help">${icon('terminal')}</button></div>
 <div class="screen"><img src="${home}nulltrace/mascot.svg" alt=""><div id="log" aria-live="polite"><div><em>$</em> whoami</div><span>Dron Patel</span><div><em>$</em> cat focus.txt</div><span>CTFs &amp; Linux<br>Security research</span></div>
@@ -99,10 +230,10 @@ const input=$('#command'), log=$('#log');
 input.oninput=()=>input.nextElementSibling.hidden=Boolean(input.value);
 function command(){
 const c=input.value.trim().toLowerCase();input.value='';input.oninput();
-const dest={home,about:url('about'),writeups:url('writeups'),platforms:url('platforms'),saved:url('saved'),bandit:url('writeups',{tag:'bandit'})};
+const dest={home,roadmap:url('roadmap'),resume:nextRead()?resumeUrl(nextRead()):url('roadmap'),recent:url('saved'),about:url('about'),writeups:url('writeups'),platforms:url('platforms'),saved:url('saved'),bandit:url('writeups',{tag:'bandit'})};
 if(Object.hasOwn(dest,c)){location.href=dest[c];return}
 if(c==='clear'){log.innerHTML='';return}
-const responses={help:'writeups · platforms · about · saved · whoami · clear',whoami:'Dron Patel',ls:'writeups · platforms · about · saved','cat focus.txt':'CTFs & Linux, security research'};
+const responses={help:'writeups · roadmap · resume · recent · platforms · about · saved · whoami · clear',whoami:'Dron Patel',ls:'writeups · roadmap · platforms · about · saved','cat focus.txt':'CTFs & Linux, security research'};
 const line=document.createElement('div');line.innerHTML='<em>$</em> '+esc(c);
 const out=document.createElement('span');out.textContent=Object.hasOwn(responses,c)?responses[c]:'Try help for site commands.';
 log.append(line,out);log.scrollTop=log.scrollHeight;input.focus();
@@ -114,9 +245,9 @@ $('.screen').onclick=()=>input.focus();
 if(view==='home'){
 main.innerHTML=`<section class="hero"><div class="wrap intro"><div class="copy"><div class="eyebrow">Cybersecurity research</div>
 <h1><span class="type-line">Exploring security.</span><br><em class="type-line">Beyond the surface.</em></h1>
-<p>My CTF writeups and field notes from OverTheWire, TryHackMe and Hack The Box. What I tried, what worked and why.</p>
-<div class="actions"><a class="btn primary" href="${url('writeups')}">${icon('folder')} Browse writeups</a><a class="btn" href="${url('about')}">${icon('person')} About me</a></div>
-</div>${term}</div></section>
+<p>I’m Dron Patel. I write about cybersecurity, the clues I followed in CTF labs and the mistakes that taught me the most.</p>
+<div class="actions"><a class="btn primary" href="${url('writeups')}">${icon('folder')} Browse writeups</a><a class="btn" href="${url('roadmap')}">${icon('route')} Roadmap</a></div>
+</div>${term}</div></section>${trail()}
 <section class="wrap latest"><div class="heading"><h2><em>//</em> Latest writeups</h2><a href="${url('writeups')}">View all ${icon('grid')}</a></div>
 <div class="cards">${data.slice(0,4).map(card).join('')}</div></section>
 <section class="wrap latest"><h2><em>//</em> Platforms</h2>${groups()}</section>
@@ -197,15 +328,23 @@ if(view==='about'){
     </section>
   </div>`;
 }
-if(view!=='home')document.title=view[0].toUpperCase()+view.slice(1)+' | NullTrace';
+if(view==='roadmap')roadmap();
+if(view==='article')article(data.find(p=>p.href===document.body.dataset.path));
+if(view==='missing')main.innerHTML=`<section class="wrap inner error-page"><div class="eyebrow">NullTrace / 404</div><h1>Page <em>not found.</em></h1><p>This link may have changed. Browse the archive or use search to find the post.</p><div class="actions"><a class="btn primary" href="${url('writeups')}">Browse writeups</a><a class="btn" href="${home}">Home</a></div></section>`;
+if(!['home','article','missing','roadmap'].includes(view))document.title=view[0].toUpperCase()+view.slice(1)+' | NullTrace';
 let refresh;
 if(view==='writeups'||view==='saved'){
 const only=view==='saved';
+if(document.body.dataset.tag&&!params.has('tag'))params.set('tag',document.body.dataset.tag.toLowerCase());
 let platform=platforms.includes(params.get('platform'))?params.get('platform'):'',tag=tags.includes(params.get('tag'))?params.get('tag'):'';
 main.innerHTML=`<section class="wrap inner"><div class="eyebrow">NullTrace archive</div><h1>${only?'Saved writeups':'CTF writeups'}<em>.</em></h1>${only?'<p>Bookmarks are stored in this browser.</p>':''}
 <div class="index"><aside><strong>Platforms</strong><div class="filters"></div><strong>Tags</strong><div class="tags"></div></aside>
 <div class="list"><div class="find">${icon('search')}<input type="search" id="query" aria-label="Filter writeups" placeholder="Search writeups"><button id="reset">Reset</button></div>
 <div class="count" role="status"></div><div class="cards"></div></div></div></section>`;
+if(only&&historyList.length){
+ main.insertAdjacentHTML('beforeend',recent());
+ $('#forget').onclick=()=>{saveStore('recent',[]);data.forEach(p=>{try{localStorage.removeItem('nulltrace-position:'+p.id)}catch{}});$('.recent').remove();notice('Reading history cleared')}
+}
 const q=$('#query');q.value=params.get('q')||'';
 refresh=()=>{
 if(!only){
@@ -219,11 +358,11 @@ if(!only){
 }
 const base=data.filter(p=>!only||saved.has(p.id));
 const list=base.filter(p=>(!platform||p.platform===platform)&&(!tag||p.tags.includes(tag))&&match(p,q.value));
-$('.filters').innerHTML=['',...platforms].map((p,i)=>`<button data-platform="${i}" aria-pressed="${platform===p}">${esc(p||'All platforms')}<span>${pad(base.filter(a=>!p||p===a.platform).length)}</span></button>`).join('');
+$('.filters').innerHTML=['',...platforms].map((p,i)=>`<button data-platform="${i}" aria-pressed="${platform===p}">${esc(p||'All platforms')}<span>${p&&!per(p)?'Coming soon':pad(base.filter(a=>!p||p===a.platform).length)}</span></button>`).join('');
 $('aside .tags').innerHTML=tags.map((t,i)=>`<button data-tag="${i}" aria-pressed="${t===tag}">#${esc(t)}</button>`).join('');
 $('.count').textContent=list.length+' writeup'+(list.length===1?'':'s');
-$('.cards').innerHTML=list.map(card).join('')||`<div class="empty">${only&&!base.length?'No bookmarks yet. Use the bookmark icon on a writeup to save it.':platform&&!per(platform)?'No '+esc(platform)+' writeups published yet.':'No matching writeups.'}<br><a href="${url('writeups')}">Browse all writeups</a></div>`;
-const u=new URL(location.href);
+$('.cards').innerHTML=list.map(card).join('')||`<div class="empty">${only&&!base.length?'No bookmarks yet. Use the bookmark icon on a writeup to save it.':platform&&!per(platform)?esc(platform)+' writeups are coming soon.':'No matching writeups.'}<br><a href="${url('writeups')}">Browse all writeups</a></div>`;
+const u=new URL(location.href);if(document.body.dataset.tag)u.pathname=document.body.dataset.archive;
 for(const [k,v] of Object.entries({platform,tag,q:q.value}))v?u.searchParams.set(k,v):u.searchParams.delete(k);
 try{history.replaceState(null,'',u)}catch{}
 };
@@ -246,10 +385,23 @@ b.setAttribute('aria-pressed',on);mark();
 try{localStorage.setItem('nulltrace-saved',JSON.stringify([...saved]));notice(on?'Writeup saved':'Bookmark removed')}catch{notice('Storage unavailable. Changes only last on this page.')}
 if(view==='saved')refresh()
 });
-dialog.innerHTML=`<div class="find">${icon('search')}<input type="search" aria-label="Search all writeups" placeholder="Search writeups…" autofocus><button aria-label="Close search">${icon('close')}</button></div><div id="results"></div>`;
+dialog.innerHTML=`<div class="find">${icon('search')}<input type="search" aria-label="Search pages, topics and writeups" placeholder="Find pages, topics or writeups…" autofocus><button aria-label="Close search">${icon('close')}</button></div><div id="results"></div>`;
 function showSearch(){
 const q=$('dialog input');q.value='';
-q.oninput=()=>{$('#results').innerHTML=data.filter(p=>match(p,q.value)).map(p=>`<a href="${esc(p.href)}"><small>${esc(p.platform)}</small>${esc(p.title)}</a>`).join('')||'<p>No matching writeups.</p>'};q.oninput();
+const options=[...data.map(p=>({name:p.title,label:p.platform,href:p.href,post:p})),
+ ...[['Bandit roadmap','roadmap'],['Saved & recent','saved'],['Writeups','writeups'],['Platforms & tags','platforms'],['About Dron','about'],['Home','home']].map(([name,v])=>({name,label:'Page',href:v==='home'?home:url(v)})),
+ ...tags.map(t=>({name:'#'+t,label:'Topic',href:url('writeups',{tag:t})}))];
+let selected=0;
+q.oninput=()=>{
+ selected=0;
+ $('#results').innerHTML=options.filter(x=>x.post?match(x.post,q.value):x.name.toLowerCase().includes(q.value.trim().toLowerCase())).map(x=>`<a href="${esc(x.href)}"><small>${esc(x.label)}</small>${esc(x.name)}</a>`).join('')||'<p>No matches. Try Bandit or roadmap.</p>';
+ $('#results a')?.classList.add('chosen');$('#results').scrollTop=0;
+};
+q.onkeydown=e=>{
+ const choices=[...document.querySelectorAll('#results a')];if(!choices.length)return;
+ if(e.key==='Enter'){e.preventDefault();choices[selected].click();if(dialog.open)dialog.close()}
+ if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();choices[selected].classList.remove('chosen');selected=(selected+(e.key==='ArrowDown'?1:-1)+choices.length)%choices.length;choices[selected].classList.add('chosen');choices[selected].scrollIntoView({block:'nearest'})}
+};q.oninput();
 dialog.showModal();q.focus();
 }
 $('.search').onclick=showSearch;
@@ -265,5 +417,5 @@ if(e.key==='Escape'&&!dialog.open){
     $('.menu').focus();
   }
 }
-if(dialog.open&&e.key==='Enter'&&e.target===$('dialog input'))$('#results a')?.click();
+
 });

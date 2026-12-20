@@ -2,7 +2,7 @@ baseURL = "https://dron29.github.io/Security-Writeups/"
 languageCode = "en-us"
 languageName = "English"
 defaultContentLanguage = "en"
-title = "Dron Security"
+title = "NullTrace"
 theme = "mana"
 
 [pagination]

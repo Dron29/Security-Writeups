@@ -2,6 +2,8 @@
 title: "OverTheWire Bandit Level 0 → Level 1"
 date: 2026-09-06
 draft: false
+lastmod: 2026-12-20
+banditOrder: 1
 description: "A beginner-friendly walkthrough of solving Bandit Level 0 → Level 1 using basic Linux commands."
 tags:
   - overthewire

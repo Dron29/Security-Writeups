@@ -2,6 +2,8 @@
 title: "What Is OverTheWire Bandit? A Beginner's Guide"
 date: 2026-09-01
 draft: false
+lastmod: 2026-12-20
+banditOrder: 0
 description: "A beginner-friendly introduction to OverTheWire Bandit, what it teaches, how it works, and why it is useful for learning Linux and cybersecurity fundamentals."
 categories:
   - CTF
@@ -219,4 +221,4 @@ If you're completely new to Linux or cybersecurity, follow along and try solving
 
 That's where the real learning happens.
 
-**Next:** [OverTheWire Bandit — Level 0 → Level 1](#)
+**Next:** [OverTheWire Bandit — Level 0 → Level 1]({{< relref "/posts/bandit-level-0-to-1.md" >}})
