@@ -3,6 +3,8 @@ const $ = s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {home,view:defaultView}=document.body.dataset;
 const paths={
+outline:'<path d="M9 6h12M9 12h12M9 18h8M3 6h1M3 12h1M3 18h1"/>',
+chevron:'<path d="m6 9 6 6 6-6"/>',
 route:'<circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
 check:'<path d="M4 12l5 5L20 6"/>',
 share:'<circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><circle cx="5" cy="12" r="3"/><path d="M8 11l7-5M8 13l7 5"/>',
@@ -110,26 +112,97 @@ async function copyText(text,success){
  try{await navigator.clipboard.writeText(text);notice(success)}
  catch{const el=document.createElement('textarea');el.value=text;document.body.append(el);el.select();let ok=false;try{ok=document.execCommand('copy')}catch{}el.remove();if(ok)notice(success);else window.prompt('Copy this text',text)}
 }
+// Build a single outline for both the desktop sidebar and the mobile disclosure.
+function articleOutline(prose,guide){
+ const sections=[], entries=[];
+ for(const heading of prose.querySelectorAll('h2,h3')){
+  const nested=heading.tagName==='H3'&&sections.length>0;
+  const label=heading.textContent.trim().replace(nested?/^\d+(?:\.\d+)*\.?\s+/:/^Step\s+\d+\s*[-–—:]\s*/i,'');
+  const entry={heading,label,section:nested?sections.length-1:sections.length};
+  if(nested) sections.at(-1).children.push(entry);
+  else sections.push({...entry,children:[]});
+  entries.push(entry);
+ }
+ if(!entries.length){guide.hidden=true;return ()=>{}}
+ const title=icon('outline')+'On this page';
+ const anchor=e=>`<a href="#${esc(e.heading.id)}">${esc(e.label)}</a>`;
+ const rows=sections.map((s,i)=>`<li>
+  <div class="outline-row">${anchor(s)}${s.children.length?`<button type="button" aria-label="Subsections of ${esc(s.label)}" aria-expanded="false" aria-controls="outline-sub-${i}">${icon('chevron')}</button>`:''}</div>
+  ${s.children.length?`<ul id="outline-sub-${i}" hidden>${s.children.map(child=>'<li>'+anchor(child)+'</li>').join('')}</ul>`:''}
+ </li>`).join('');
+ guide.setAttribute('role','navigation');
+ guide.setAttribute('aria-label','On this page');
+ guide.innerHTML=`<div class="outline-head"><strong>${title}</strong>
+  <button type="button" aria-expanded="false" aria-controls="outline-list">${title}${icon('chevron')}</button>
+  <span class="outline-count"><b>01</b> / ${pad(sections.length)}</span></div>
+  <ol id="outline-list">${rows}</ol>`;
+ prose.before(guide);
+ const list=guide.querySelector('ol'), items=[...list.children], links=[...list.querySelectorAll('a')];
+ const toggle=guide.querySelector('.outline-head button'), count=guide.querySelector('b');
+ const mobile=matchMedia('(max-width:1000px)');
+ function showList(open){
+  list.hidden=!open;
+  toggle.setAttribute('aria-expanded',String(open));
+ }
+ function expand(item,open){
+  const button=item.querySelector('button');
+  if(!button)return;
+  button.setAttribute('aria-expanded',String(open));
+  item.querySelector('ul').hidden=!open;
+ }
+ function reset(){showList(!mobile.matches)}
+ mobile.addEventListener('change',reset);
+ reset();
+ toggle.onclick=()=>showList(list.hidden);
+ list.onclick=e=>{
+  const button=e.target.closest('button');
+  if(button)expand(button.closest('li'),button.getAttribute('aria-expanded')!=='true');
+  if(mobile.matches&&e.target.closest('a'))showList(false);
+ };
+ let active=-1;
+ return function sync(atEnd){
+  const i=atEnd?entries.length-1:Math.max(0,entries.findLastIndex(e=>e.heading.getBoundingClientRect().top<=100));
+  const section=entries[i].section;
+  if(active!==i){
+   const previous=entries[active]?.section;
+   links[active]?.removeAttribute('aria-current');
+   if(previous!==section){
+    if(previous!==undefined)expand(items[previous],false);
+    count.textContent=pad(section+1);
+    items.forEach((item,j)=>{
+     item.classList.toggle('current',j===section);
+     item.classList.toggle('passed',j<section);
+    });
+   }
+   expand(items[section],true);
+   links[i].setAttribute('aria-current','location');
+   active=i;
+   if(!mobile.matches){
+    const bounds=list.getBoundingClientRect(), row=links[i].getBoundingClientRect();
+    if(row.top<bounds.top+6)list.scrollTop-=bounds.top+6-row.top;
+    else if(row.bottom>bounds.bottom-6)list.scrollTop+=row.bottom-bounds.bottom+6;
+   }
+  }
+  return sections[section].heading;
+ };
+}
+
 function article(p){
  document.title=p.title+' | NullTrace';
  saveStore('recent',[p.id,...historyList.map(x=>x.id).filter(id=>id!==p.id)].slice(0,6));
  const prose=$('.prose'), reader=$('.reader'), guide=$('.guide'), index=posts.indexOf(p);
  const siblings=index<0?[]:posts;
  const headings=[...prose.querySelectorAll('h2')];
- const toc=[...prose.querySelectorAll('h2,h3')].map(h=>{
-  const sub=h.tagName==='H3';
-  return '<a class="'+(sub?'subsection':'section-link')+'" href="#'+esc(h.id)+'">'+(sub?'':'<b>'+pad(headings.indexOf(h)+1)+'</b>')+esc(h.textContent)+'</a>'
- }).join('');
  const tagsHTML=p.tags.map(tag=>`<a href="${url('writeups',{tag})}">#${esc(tag)}</a>`).join('');
  $('.reading-head').innerHTML=`<div class="crumbs"><a href="${url('writeups')}">Writeups</a> / <a href="${url('writeups',{platform:p.platform})}">${esc(p.platform)}</a>${index>=0?' / <a href="'+url('roadmap')+'">Bandit</a>':''}</div>
- <h1>${esc(p.title)}</h1>
+ <h1 id="${esc(reader.querySelector('h1').id)}">${esc(p.title)}</h1>
  <div class="byline">${esc(p.level)} · ${date(p.date)} · ${p.mins} min read${p.modified!==p.date?' · Updated '+date(p.modified):''}</div>
  <div class="reader-buttons"><button class="save" aria-label="Bookmark writeup" data-i="${p.i}" aria-pressed="${saved.has(p.id)}">${icon('bookmark')} Save</button>
  <button id="share">${icon('share')} Share</button><button id="copylink">${icon('link')} Copy link</button>
  <button id="prefs" aria-label="Reading preferences" aria-expanded="false" aria-controls="prefs-menu">Aa<span> Reading</span></button></div>
  <div id="prefs-menu" hidden><label>Text size<select id="scale"><option value="1">Standard</option><option value="1.125">Large</option><option value="1.25">Extra large</option></select></label>
  <label>Line width<select id="measure"><option value="46">Standard</option><option value="37">Narrow</option><option value="52">Wide</option></select></label></div>
- <details class="toc-mobile"><summary>On this page</summary>${toc}</details>`;
+ `;
  const canonical=new URL(p.href,'https://dron29.github.io').href;
  $('#copylink').onclick=()=>copyText(canonical,'Article link copied');
  $('#share').onclick=async()=>{if(navigator.share)try{await navigator.share({url:canonical,title:p.title});return}catch(e){if(e.name==='AbortError')return}copyText(canonical,'Share link copied')};
@@ -138,7 +211,7 @@ function article(p){
  const sel=$('#'+key);sel.value=readStore(key,sel.value);
  const apply=()=>reader.style.setProperty('--'+key,Number(sel.value)+'rem');apply();sel.onchange=()=>{apply();saveStore(key,sel.value)}
  }
- guide.innerHTML=`<div class="onpage"><strong>On this page</strong>${toc}</div>`;
+ const syncOutline=articleOutline(prose,guide);
  if(p.order==='1'){
  const hint=document.createElement('details');hint.className='hint';hint.innerHTML='<summary>Try it first · Reading hint</summary><p>Before opening the walkthrough, write down the goal in your own words. Which detail in the brief tells you when you’re done?</p>';headings[2]?.before(hint);
  }
@@ -160,19 +233,17 @@ function article(p){
  </div>`);
  const finish=$('#finish'),markRead=()=>{finish.textContent=finished.has(p.id)?'Mark unread':'Mark as read';finish.setAttribute('aria-pressed',finished.has(p.id))};markRead();
  finish.onclick=()=>{switchRead(p);markRead()};
- $('.toc-mobile').onclick=e=>{if(e.target.closest('a'))$('.toc-mobile').open=false};
  const bar=document.createElement('div');bar.className='scroll-progress';reader.prepend(bar);
  let last='';
  function update(){
- const h=headings.filter(x=>x.getBoundingClientRect().top<=125).pop();
- bar.style.width=Math.min(100,100*window.scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+'%';
- if(h&&last!==h.id){
- last=h.id;try{localStorage.setItem('nulltrace-position:'+p.id,JSON.stringify(last))}catch{}
- guide.querySelectorAll('a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+last));
- const active=guide.querySelector('a.active');
- if(active)guide.scrollTop=Math.max(0,active.offsetTop-100);
+ const distance=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+ const h=syncOutline(window.scrollY>=distance-1);
+ bar.style.width=Math.min(100,100*window.scrollY/distance)+'%';
+ if(h&&last!==h.id&&(window.scrollY>0||h.getBoundingClientRect().top<=100)){
+  last=h.id;try{localStorage.setItem('nulltrace-position:'+p.id,JSON.stringify(last))}catch{}
  }
  }
+ window.addEventListener('resize',update);
  window.addEventListener('scroll',update,{passive:true});update();
 }
 
