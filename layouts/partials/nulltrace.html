@@ -33,7 +33,7 @@
 <main id="main" tabindex="-1">
 {{ if eq $view "article" }}
 <article class="reader wrap">
-<div class="reading-head"><h1>{{ .Title }}</h1></div>
+<div class="reading-head"><h1 id="{{ .Title | anchorize }}">{{ .Title }}</h1></div>
 <div class="reading-layout">
 <div class="prose post-content-main">{{ .Content }}</div>
 <div class="guide"></div>

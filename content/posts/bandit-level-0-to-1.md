@@ -16,8 +16,6 @@ categories:
   - OverTheWire
 ---
 
-# OverTheWire Bandit Level 0 → Level 1
-
 ## Introduction
 
 In this writeup, I'll walk through how I solved **OverTheWire Bandit Level 0 → Level 1**.

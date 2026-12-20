@@ -28,7 +28,7 @@ progress::-webkit-progress-value{background:var(--mint)}
 .recent button{color:var(--dim)}
 .recent>a,.related{display:flex;align-items:center;gap:14px;padding:16px 18px;margin-top:12px}
 .pathpage,.reader{padding-top:clamp(36px,5vw,70px)}
-.pathpage h1,.reading-head h1{font-size:clamp(2rem,3.8vw,3rem);line-height:1.18;letter-spacing:-.05em;margin:14px 0}
+.pathpage h1{font-size:clamp(2rem,3.8vw,3rem);line-height:1.18;letter-spacing:-.05em;margin:14px 0}
 .pathpage>p,.panel p{color:#a7b8c8;line-height:1.75}
 .route-grid{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(340px,1fr);gap:5%;margin:46px 0 0}
 .route-grid h2{font-size:1.35rem;letter-spacing:-.025em}
@@ -58,7 +58,7 @@ progress::-webkit-progress-value{background:var(--mint)}
 .months{display:flex;justify-content:space-between}
 /* Reading view */
 .reader{--scale:1rem;--measure:46rem;max-width:calc(var(--measure) + 330px);overflow-wrap:anywhere}
-.reading-head h1{max-width:29ch;text-wrap:balance;margin-block:22px;font-size:clamp(1.875rem,3.4vw,2.875rem)}
+.reading-head h1{color:#34d399;font-size:clamp(1.5rem,2.5vw,2rem);line-height:1.28;letter-spacing:-.035em;text-wrap:balance;max-width:42ch;margin:14px 0}
 .crumbs,.byline{color:#9eb2c5;font: .875rem/1.8 var(--mono)}
 .crumbs a{color:var(--mint);margin-right:.4rem}
 .crumbs a+a{margin-left:.4rem}
