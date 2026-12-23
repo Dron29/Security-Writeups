@@ -39,6 +39,7 @@
 <div class="guide"></div>
 </div>
 </article>
+{{ else if eq $view "about" }}{{ .Content }}
 {{ else }}<h1 class="wrap">{{ $title }}</h1>{{ end }}
 </main>
 <div id="entries" class="wrap">
