@@ -60,7 +60,6 @@ Next, I ran `ls -l` to see the file’s permissions, owner and size.
 
 <img src="/Security-Writeups/nulltrace/bandit-level-1-to-2/listing.png" alt="Terminal showing ls and ls -l. The listing reads -rw-r----- 1 bandit2 bandit1 33 Oct 25 13:37 -" width="697" height="252" loading="lazy" style="display:block;max-width:100%;height:auto;margin:1.5rem auto;border-radius:8px">
 
-*[Screenshot: listing.png. Terminal showing `ls` and `ls -l`, with the line `-rw-r----- 1 bandit2 bandit1 33 Oct 25 13:37 -`]*
 
 That line has two dashes worth telling apart. The **first** character says this is a regular file. The **last** character is the file’s name.
 
@@ -100,7 +99,6 @@ This prints the password for `bandit2`. I’ve left it out so you can solve the 
 
 <img src="/Security-Writeups/nulltrace/bandit-level-1-to-2/solution.png" alt="Terminal showing cat ./- with the password redacted." width="540" height="109" loading="lazy" style="display:block;max-width:100%;height:auto;margin:1.5rem auto;border-radius:8px">
 
-*[Screenshot: solution.png. Terminal showing `cat ./-` with the password redacted]*
 
 Here’s what each part means:
 
