@@ -1,5 +1,7 @@
 ---
 title: "OverTheWire Bandit Level 1 → 2 — How to read a file named ‘-’"
+linkTitle: "How to Read a File Named ‘-’"
+illustration: file
 date: 2026-12-29
 draft: false
 banditOrder: 2

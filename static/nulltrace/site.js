@@ -3,6 +3,8 @@ const $ = s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {home,view:defaultView}=document.body.dataset;
 const paths={
+sort:'<path d="M5 4v16m-3-3 3 3 3-3M11 6h11m-11 6h8m-8 6h5"/>',
+tag:'<path d="M3 3h9l10 10-9 9L3 12Z"/><circle cx="8" cy="8" r="1.3"/>',
 outline:'<path d="M9 6h12M9 12h12M9 18h8M3 6h1M3 12h1M3 18h1"/>',
 chevron:'<path d="m6 9 6 6 6-6"/>',
 route:'<circle cx="5" cy="18" r="3"/><circle cx="19" cy="6" r="3"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
@@ -44,7 +46,7 @@ const tags=[...new Set(data.flatMap(p=>p.tags))].sort();
 const pad=n=>String(n).padStart(2,'0');
 const per=p=>data.filter(a=>a.platform===p).length;
 const date=s=>new Date(s+'T12:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'});
-const match=(p,q)=>q.toLowerCase().trim().split(/\s+/).every(w=>[p.title,p.platform,p.summary,p.level,...p.tags].join(' ').toLowerCase().includes(w.replace(/^#/,'')));
+const match=(p,q)=>q.toLowerCase().trim().split(/\s+/).every(w=>[p.title,p.headline,p.platform,p.summary,p.level,...p.tags].join(' ').toLowerCase().includes(w.replace(/^#/,'')));
 const params=new URLSearchParams(location.search);
 const view=(['home','writeups','platforms','about','saved','roadmap'].includes(params.get('view'))?params.get('view'):defaultView);
 let saved=new Set();
@@ -279,16 +281,56 @@ document.addEventListener('click',closeOutside);
 document.addEventListener('focusin',closeOutside);
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();else showPlatforms(false)});
 $('.menu').onclick=()=>$('.menu').setAttribute('aria-expanded',$('nav').classList.toggle('open'));
-function card(p){
-return `<article class="card">
-<div class="cardbar"><span>${esc(p.platform)}</span><time datetime="${esc(p.date)}">${date(p.date)}</time></div>
-<div class="meta">${p.level?'<span class="level">'+esc(p.level)+'</span>':''}
-<button class="save" data-i="${p.i}" aria-label="Bookmark ${esc(p.title)}" aria-pressed="${saved.has(p.id)}">${icon('bookmark')}</button></div>
-<h3><a href="${esc(p.href)}">${esc(p.title)}</a></h3>
-<p>${esc(p.summary)}</p>
-<div class="cardfoot"><div class="tags">${p.tags.slice(0,3).map(tag=>`<a href="${url('writeups',{tag})}">#${esc(tag)}</a>`).join('')}</div>
-<span class="duration">${icon('clock')}${p.mins} min</span></div>
-<div class="read-row" aria-hidden="true">Read writeup <span>↗</span></div></article>`
+// A small illustration can be selected in front matter. New posts work without one.
+const covers={
+ folder:['#52edb0',`<path d="M14 57V26q0-4 4-4h13l6 6h21q4 0 4 4v25Z" fill="#113d36"/>
+ <g transform="rotate(-9 40 40)"><rect x="26" y="16" width="29" height="36" rx="3" fill="#1c544a"/><path d="M32 23h14m-14 5h9"/></g>
+ <path d="M24 35h40q4 0 3 4l-5 19q-1 4-5 4H18q-5 0-4-5l5-18q1-4 5-4Z" fill="#185348"/>
+ <path d="M30 44l-4 5 4 5m21-10 4 5-4 5m-16-4h11" stroke-width="2.4"/> `],
+ file:['#b69aff',`<path d="M46 23h12v39a3 3 0 0 1-3 3H26v-7" opacity=".5"/>
+ <path d="M18 20a4 4 0 0 1 4-4h21l12 12v28q0 4-4 4H22a4 4 0 0 1-4-4Z" fill="url(#shade)"/>
+ <path d="M43 16v9q0 3 3 3h9M25 28h9m-9 6h14m-14 6h8" />
+ <rect x="35" y="39" width="29" height="17" rx="4" fill="#251f3d"/><path d="M44 47.5h11" stroke-width="2.8"/> `],
+ shell:['#61c3ff',`<path d="M20 61h40m-32 4h24" opacity=".5"/>
+ <rect x="13" y="19" width="54" height="39" rx="5" fill="url(#shade)"/>
+ <path d="M13 30h54"/><path d="M20 24.5h.2m5 0h.2m5 0h.2" stroke-width="2.6"/>
+ <path d="m25 37 7 6-7 6m14 0h11" stroke-width="2.5"/> `],
+ book:['#f3bc66',`<path d="M12 24v35q15-4 28 4 13-8 28-4V24" fill="#201d1a"/>
+ <path d="M40 25q-11-9-24-6v35q13-3 24 6 11-9 24-6V19q-13-3-24 6Z" fill="url(#shade)"/>
+ <path d="M40 25v35M22 29q6-1 12 3m-12 5q6-1 12 3m-12 5 7 1m19-16v13l5-5 5 2V21" />`]
+};
+function cover(p){
+ const key=Object.hasOwn(covers,p.illustration)?p.illustration:
+   /guide|intro/i.test(p.title)?'book':p.tags.includes('linux')?'shell':'file';
+ const [color,art]=covers[key], id='art-'+p.i;
+ return `<span aria-hidden="true" class="cover" style="--accent:${color}">
+  <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round">
+   <defs><linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${color}" stop-opacity=".28"/><stop offset="1" stop-color="${color}" stop-opacity=".06"/></linearGradient></defs>
+   ${art.replace('#shade','#'+id)}
+  </svg></span>`;
+}
+function entry(p){
+ const order=Number(p.order);
+ const series=p.order===''?'':order===0?'Bandit guide':'Bandit '+(order-1)+' → '+order;
+ const topics=p.tags.filter(t=>t!==p.platform.toLowerCase()&&t!=='ctf'&&!(series&&t==='bandit')).slice(0,2);
+ const heading=view==='home'?'h3':'h2';
+ return `<article class="entry">
+  ${cover(p)}
+  <div class="entry-copy">
+   <div class="source"><a href="${esc(url('writeups',{platform:p.platform}))}">${esc(p.platform)}</a>${series?`<span>/</span>${series}`:''}</div>
+   <${heading}><a class="entry-link" href="${esc(p.href)}" title="${esc(p.title)}">${esc(p.headline||p.title)}</a></${heading}>
+   ${view!=='home'&&p.summary?`<p>${esc(p.summary)}</p>`:''}
+   <div class="entry-meta">
+    ${finished.has(p.id)?`<span class="read">${icon('check')}Read</span>`:''}
+    ${p.level?`<span class="difficulty">${esc(p.level)}</span>`:''}
+    <span>${icon('clock')}${esc(p.mins)} min</span>
+    <time datetime="${esc(p.date)}">${date(p.date)}</time>
+    ${topics.map(t=>`<a href="${esc(url('writeups',{tag:t}))}">#${esc(t)}</a>`).join('')}
+   </div>
+  </div>
+  <time datetime="${esc(p.date)}">${date(p.date)}</time>
+  <button class="save" data-i="${p.i}" aria-label="Bookmark ${esc(p.title)}" aria-pressed="${saved.has(p.id)}">${icon('bookmark')}</button>
+ </article>`
 }
 function groups(){return '<div class="groups">'+platforms.map(p=>`<a href="${url('writeups',{platform:p})}">${icon(symbols[p]||'flag')}<strong>${esc(p)}</strong><span>${per(p)?pad(per(p)):'Coming soon'}</span></a>`).join('')+'</div>'}
 const term=`<div class="terminal">
@@ -320,7 +362,7 @@ main.innerHTML=`<section class="hero"><div class="wrap intro"><div class="copy">
 <div class="actions"><a class="btn primary" href="${url('writeups')}">${icon('folder')} Browse writeups</a><a class="btn" href="${url('roadmap')}">${icon('route')} Roadmap</a></div>
 </div>${term}</div></section>${trail()}
 <section class="wrap latest"><div class="heading"><h2><em>//</em> Latest writeups</h2><a href="${url('writeups')}">View all ${icon('grid')}</a></div>
-<div class="cards">${data.slice(0,4).map(card).join('')}</div></section>
+<div class="entries">${data.slice(0,4).map(entry).join('')}</div></section>
 <section class="wrap latest"><h2><em>//</em> Platforms</h2>${groups()}</section>
 <section id="philosophy" aria-labelledby="philosophy-title">
   <div class="wrap">
@@ -353,46 +395,93 @@ if(view==='missing')main.innerHTML=`<section class="wrap inner error-page"><div 
 if(!['home','article','missing','roadmap','about'].includes(view))document.title=view[0].toUpperCase()+view.slice(1)+' | NullTrace';
 let refresh;
 if(view==='writeups'||view==='saved'){
-const only=view==='saved';
-if(document.body.dataset.tag&&!params.has('tag'))params.set('tag',document.body.dataset.tag.toLowerCase());
-let platform=platforms.includes(params.get('platform'))?params.get('platform'):'',tag=tags.includes(params.get('tag'))?params.get('tag'):'';
-main.innerHTML=`<section class="wrap inner"><div class="eyebrow">NullTrace archive</div><h1>${only?'Saved writeups':'CTF writeups'}<em>.</em></h1>${only?'<p>Bookmarks are stored in this browser.</p>':''}
-<div class="index"><aside><strong>Platforms</strong><div class="filters"></div><strong>Tags</strong><div class="tags"></div></aside>
-<div class="list"><div class="find">${icon('search')}<input type="search" id="query" aria-label="Filter writeups" placeholder="Search writeups"><button id="reset">Reset</button></div>
-<div class="count" role="status"></div><div class="cards"></div></div></div></section>`;
-if(only&&historyList.length){
- main.insertAdjacentHTML('beforeend',recent());
- $('#forget').onclick=()=>{saveStore('recent',[]);data.forEach(p=>{try{localStorage.removeItem('nulltrace-position:'+p.id)}catch{}});$('.recent').remove();notice('Reading history cleared')}
-}
-const q=$('#query');q.value=params.get('q')||'';
-refresh=()=>{
-if(!only){
-  const heading=platform?platform+' writeups':'CTF writeups';
-  $('.inner h1').firstChild.textContent=heading;
-  document.title=heading+' | NullTrace';
-  links.querySelectorAll('a').forEach((link,i)=>{
-    if(i===platforms.indexOf(platform)+1)link.setAttribute('aria-current','true');
+ const only=view==='saved', pageSize=10;
+ const platformNames=['',...platforms], allTags=['',...tags.slice().sort()];
+ const options=(values,label)=>values.map(v=>`<option value="${esc(v)}">${esc(v||label)}</option>`).join('');
+ const select=(id,label,symbol,content)=>`<label class="choice">${icon(symbol)}<select id="${id}" aria-label="${label}">${content}</select>${icon('chevron')}</label>`;
+ let page=Math.max(1,parseInt(params.get('page'),10)||1);
+ let platform=platformNames.includes(params.get('platform'))?params.get('platform'):'';
+ const tag=params.get('tag')??document.body.dataset.tag?.toLowerCase();
+ main.innerHTML=`<section class="wrap archive">
+  <div class="archive-head">
+   <h1>${only?'Saved writeups':'Writeups'}<em>.</em> <span class="total" role="status"></span></h1>
+   <div class="find">${icon('search')}<input type="search" id="query" aria-label="Search writeups" placeholder="Search writeups"></div>
+  </div>
+  ${only?'<p>Bookmarks are stored in this browser.</p>':''}
+  <div class="archive-tools">
+   <div class="platform-tabs" role="group" aria-label="Filter by platform">
+   ${platformNames.map(p=>`<button data-source="${esc(p)}">${esc(p||'All')}</button>`).join('')}
+   </div>
+   ${select('source','Platform','grid',options(platformNames,'Platforms'))}
+   ${select('topic','Topic','tag',options(allTags,'Tags'))}
+   ${select('sort','Sort by','sort','<option value="new">Newest</option><option value="old">Oldest</option><option value="short">Shortest</option>')}
+   <button id="summaries" aria-pressed="${readStore('summaries',false)===true}" aria-label="Show summaries" title="Show summaries">${icon('outline')}</button>
+  </div>
+  <div class="filter-note" hidden><span></span><button id="reset">Clear filters ${icon('close')}</button></div>
+  <div class="entries"></div><div class="pages" role="navigation" aria-label="Writeup pages" hidden></div>
+ </section>`;
+ if(only&&historyList.length){
+  main.insertAdjacentHTML('beforeend',recent());
+  $('#forget').onclick=()=>{saveStore('recent',[]);data.forEach(p=>{try{localStorage.removeItem('nulltrace-position:'+p.id)}catch{}});$('.recent').remove();notice('Reading history cleared')}
+ }
+ const q=$('#query'),topic=$('#topic'),sort=$('#sort'),source=$('#source'),pages=$('.pages'),summaries=$('#summaries');
+ q.value=params.get('q')||'';
+ topic.value=tags.includes(tag)?tag:'';
+ if(['short','old'].includes(params.get('sort')))sort.value=params.get('sort');
+ function showSummaries(show){
+  summaries.setAttribute('aria-pressed',String(show));
+  summaries.title=show?'Hide summaries':'Show summaries';
+  $('.entries').classList.toggle('detailed',show);
+ }
+ showSummaries(summaries.getAttribute('aria-pressed')==='true');
+ summaries.onclick=()=>{
+  const show=summaries.getAttribute('aria-pressed')!=='true';
+  showSummaries(show);saveStore('summaries',show);
+ };
+ refresh=()=>{
+  if(!only){
+   document.title=(platform?platform+' writeups':'Writeups')+' | NullTrace';
+   links.querySelectorAll('a').forEach((link,i)=>{
+    if(i===platformNames.indexOf(platform))link.setAttribute('aria-current','true');
     else link.removeAttribute('aria-current');
-  });
-}
-const base=data.filter(p=>!only||saved.has(p.id));
-const list=base.filter(p=>(!platform||p.platform===platform)&&(!tag||p.tags.includes(tag))&&match(p,q.value));
-$('.filters').innerHTML=['',...platforms].map((p,i)=>`<button data-platform="${i}" aria-pressed="${platform===p}">${esc(p||'All platforms')}<span>${p&&!per(p)?'Coming soon':pad(base.filter(a=>!p||p===a.platform).length)}</span></button>`).join('');
-$('aside .tags').innerHTML=tags.map((t,i)=>`<button data-tag="${i}" aria-pressed="${t===tag}">#${esc(t)}</button>`).join('');
-$('.count').textContent=list.length+' writeup'+(list.length===1?'':'s');
-$('.cards').innerHTML=list.map(card).join('')||`<div class="empty">${only&&!base.length?'No bookmarks yet. Use the bookmark icon on a writeup to save it.':platform&&!per(platform)?esc(platform)+' writeups are coming soon.':'No matching writeups.'}<br><a href="${url('writeups')}">Browse all writeups</a></div>`;
-const u=new URL(location.href);if(document.body.dataset.tag)u.pathname=document.body.dataset.archive;
-for(const [k,v] of Object.entries({platform,tag,q:q.value}))v?u.searchParams.set(k,v):u.searchParams.delete(k);
-try{history.replaceState(null,'',u)}catch{}
-};
-$('aside').onclick=e=>{
-const b=e.target.closest('button');if(!b)return;
-if(b.hasAttribute('data-platform'))platform=['',...platforms][b.dataset.platform];
-else{const t=tags[b.dataset.tag];tag=t===tag?'':t}
-refresh();
-const k=b.hasAttribute('data-platform')?'data-platform':'data-tag';$('['+k+'="'+b.getAttribute(k)+'"]').focus({preventScroll:true});
-};
-q.oninput=refresh;$('#reset').onclick=()=>{q.value=platform=tag='';refresh();q.focus()};refresh();
+   });
+  }
+  const base=data.filter(p=>!only||saved.has(p.id));
+  const list=base.filter(p=>(!platform||p.platform===platform)&&(!topic.value||p.tags.includes(topic.value))&&match(p,q.value));
+  if(sort.value==='old')list.reverse();
+  if(sort.value==='short')list.sort((a,b)=>Number(a.mins)-Number(b.mins));
+  const last=Math.max(1,Math.ceil(list.length/pageSize));
+  page=Math.min(page,last);
+  source.value=platform;
+  source.classList.toggle('selected',!!platform);
+  topic.classList.toggle('selected',!!topic.value);
+  document.querySelectorAll('[data-source]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.source===platform)));
+  const total=$('.total');
+  total.textContent=list.length;
+  total.setAttribute('aria-label',list.length+' matching writeup'+(list.length===1?'':'s'));
+  $('.filter-note').hidden=!(q.value||platform||topic.value);
+  $('.filter-note span').textContent=[platform,topic.value?'#'+topic.value:'',q.value?'“'+q.value+'”':''].filter(Boolean).join(' · ');
+  $('.entries').innerHTML=list.slice((page-1)*pageSize,page*pageSize).map(entry).join('')||
+   `<div class="empty">${only&&!base.length?'No bookmarks yet. Use the bookmark icon on a writeup to save it.':platform&&!per(platform)?esc(platform)+' writeups are coming soon.':'No matching writeups.'}<br><a href="${url('writeups')}">Browse all writeups</a></div>`;
+  pages.hidden=last===1;
+  pages.innerHTML=`<button data-move="-1" ${page===1?'disabled':''}>← Previous</button><span>Page ${page} of ${last}</span><button data-move="1" ${page===last?'disabled':''}>Next →</button>`;
+  const u=new URL(location.href);if(document.body.dataset.tag)u.pathname=document.body.dataset.archive;
+  for(const [k,v] of Object.entries({platform,tag:topic.value,q:q.value,sort:sort.value==='new'?'':sort.value,page:page>1?page:''}))
+   v?u.searchParams.set(k,v):u.searchParams.delete(k);
+  try{history.replaceState(null,'',u)}catch{}
+ };
+ function restart(){page=1;refresh()}
+ $('.platform-tabs').onclick=e=>{const b=e.target.closest('button');if(b){platform=b.dataset.source;restart()}};
+ source.onchange=()=>{platform=source.value;restart()};
+ topic.onchange=sort.onchange=q.oninput=restart;
+ $('#reset').onclick=()=>{q.value=platform=topic.value='';restart();q.focus()};
+ pages.onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  page+=Number(b.dataset.move);refresh();
+  $('.entry-link').focus({preventScroll:true});
+  $('.archive-tools').scrollIntoView({block:'start'});
+ };
+ refresh();
 }
 function mark(){ $('.savedLink').classList.toggle('active',data.some(p=>saved.has(p.id))) }
 mark();

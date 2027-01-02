@@ -1,5 +1,7 @@
 ---
 title: "What Is OverTheWire Bandit? A Beginner's Guide"
+linkTitle: "What Is OverTheWire Bandit? A Beginner’s Guide"
+illustration: book
 date: 2026-09-01
 draft: false
 lastmod: 2026-12-20

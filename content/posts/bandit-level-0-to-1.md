@@ -1,5 +1,7 @@
 ---
 title: "OverTheWire Bandit Level 0 → Level 1"
+linkTitle: "Finding and Reading the readme File"
+illustration: shell
 date: 2026-09-06
 draft: false
 lastmod: 2026-12-20

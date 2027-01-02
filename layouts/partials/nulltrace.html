@@ -44,7 +44,7 @@
 </main>
 <div id="entries" class="wrap">
 {{ range (where .Site.RegularPages "Section" "posts").ByDate.Reverse }}
-<a href="{{ .RelPermalink }}" data-order="{{ if isset .Params "banditorder" }}{{ .Params.banditorder }}{{ end }}" data-platform="{{ .Params.platform | default "" }}" data-level="{{ .Params.difficulty | default "" }}" data-date="{{ .Date.Format "2006-01-02" }}" data-modified="{{ .Lastmod.Format "2006-01-02" }}" data-mins="{{ .ReadingTime }}" data-tags="{{ delimit (.Params.tags | default (slice)) "," }}" data-summary="{{ .Description | default (.Summary | plainify | truncate 140) }}">{{ .Title }}</a>
+<a href="{{ .RelPermalink }}" data-headline="{{ .LinkTitle }}" data-illustration="{{ .Params.illustration | default "" }}" data-order="{{ if isset .Params "banditorder" }}{{ .Params.banditorder }}{{ end }}" data-platform="{{ .Params.platform | default "" }}" data-level="{{ .Params.difficulty | default "" }}" data-date="{{ .Date.Format "2006-01-02" }}" data-modified="{{ .Lastmod.Format "2006-01-02" }}" data-mins="{{ .ReadingTime }}" data-tags="{{ delimit (.Params.tags | default (slice)) "," }}" data-summary="{{ .Description | default (.Summary | plainify | truncate 140) }}">{{ .Title }}</a>
 {{ end }}
 </div>
 {{ partial "footer.html" . }}

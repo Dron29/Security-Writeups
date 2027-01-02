@@ -21,7 +21,7 @@ progress::-webkit-progress-value{background:var(--mint)}
 .mini,.toggle-read,.reader-buttons button,.codebar button{border:1px solid #30444d;border-radius:7px;display:inline-flex;align-items:center;gap:8px;color:#c4d5e2;padding:10px 14px}
 .mini,.toggle-read:hover,.reader-buttons button:hover,.codebar button:hover{color:var(--mint);background:#0e2823;border-color:#305547}
 .mini:hover{background:#163d33}
-.groups a span,#platform-links small,.filters span{font-size:.78rem}
+.groups a span,#platform-links small{font-size:.78rem}
 #platform-links small{white-space:nowrap}
 .groups a{flex-wrap:wrap}
 .recent{padding-bottom:46px}

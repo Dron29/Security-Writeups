@@ -1,6 +1,8 @@
 ---
 title: "Bandit Level 2 → 3: Spaces and Leading Dashes in Linux Filenames"
 author: Dron
+linkTitle: "Spaces and Leading Dashes in Linux Filenames"
+illustration: folder
 date: 2027-01-01
 draft: false
 banditOrder: 3
